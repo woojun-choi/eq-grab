@@ -7,11 +7,20 @@
 - 기획·요구사항: [docs/PRD.md](docs/PRD.md)
 - 자료조사(레퍼런스: 기아 Lucky Grab, 아이엠파인): [docs/기획.md](docs/기획.md)
 
-## 구성 (예정)
+## 돌려 보기
+
+```bash
+python3 -m http.server 8123
+```
+
+브라우저에서 `http://localhost:8123/screen.html` → 방향키(또는 WASD)로 움직이고 Space로 집기.
+라이브러리(Three.js, Rapier)와 글꼴은 지금 CDN에서 받음 — 인터넷이 필요함 (D8에 로컬로 옮길 예정).
+
+## 구성
 
 | 파일 | 하는 일 |
 | --- | --- |
-| `screen.html` | 큰 화면 — Three.js 3D 기계 + Rapier 물리, 게임 상태의 주인 |
+| `screen.html` + `src/` | 큰 화면 — Three.js 3D 기계 + Rapier 물리, 게임 상태의 주인 (`config.js` 숫자 · `machine.js` 기계 · `capsules.js` 캡슐 · `claw.js` 집게 · `screen.js` 묶기) |
 | `play.html` | 관람객 폰 — 가로 패드(십자키 + GRAB), 캡슐 열기, 질문 카드 |
 | `questions.json` | 전시용 질문 (새로 씀, 말로 바로 답할 수 있는 것) |
 | `assets/` | Google Flow로 만든 그림·텍스처 (PRD 8장) |
