@@ -2,34 +2,6 @@
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
-    "ignoreValues": [
-      {
-        "rule": "cream-palette",
-        "value": "*",
-        "files": [
-          "screen.html"
-        ],
-        "createdAt": "2026-11-27T08:57:08.109Z",
-        "reason": "project CLAUDE.md: colors must follow eungdap design kit v0.11 (cream #FFFDF6, warm room wall); app brand palette, not a default"
-      },
-      {
-        "rule": "cream-palette",
-        "value": "*",
-        "files": [
-          "screen2d.html"
-        ],
-        "createdAt": "2026-11-27T12:23:47.863Z",
-        "reason": "project CLAUDE.md: colors must follow eungdap design kit v0.11 (cream #FFFDF6, warm room wall); app brand palette, not a default"
-      },
-      {
-        "rule": "cream-palette",
-        "value": "*",
-        "files": [
-          "index.html"
-        ],
-        "createdAt": "2026-11-27T12:23:47.885Z",
-        "reason": "project CLAUDE.md: colors must follow eungdap design kit v0.11 (cream #FFFDF6, warm room wall); app brand palette, not a default"
-      }
-    ]
+    "ignoreValues": []
   }
 }
