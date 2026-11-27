@@ -13,8 +13,7 @@
 | --- | --- |
 | `screen.html` | 큰 화면 — Three.js 3D 기계 + Rapier 물리, 게임 상태의 주인 |
 | `play.html` | 관람객 폰 — 가로 패드(십자키 + GRAB), 캡슐 열기, 질문 카드 |
-| `admin.html` | 진행자 — 대기열, 질문 켜고 끄기, 통계 |
-| `questions.json` | 전시용 질문 (응답하라 질문 중 말로 바로 답할 수 있는 것) |
+| `questions.json` | 전시용 질문 (새로 씀, 말로 바로 답할 수 있는 것) |
 | `assets/` | Google Flow로 만든 그림·텍스처 (PRD 8장) |
 
-실시간 연결은 Firebase Realtime Database(`grab/{room}/`), 배포는 Firebase Hosting.
+실시간 연결은 Supabase Realtime 채널(`grab:{room}`, 테이블 없음), 배포는 GitHub Pages. 진행자 메뉴는 `screen.html` 안에 숨겨 둠.
