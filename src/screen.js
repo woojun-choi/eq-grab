@@ -5,8 +5,10 @@ import { COLORS, EXIT, MACHINE as M } from './config.js';
 import { buildMachine } from './machine.js';
 import { spawnCapsules, syncCapsules, recycleCapsule } from './capsules.js';
 import { Claw } from './claw.js';
+import { loadQuestions, drawQuestion } from './questions.js';
+import { showCard } from './card.js';
 
-await Promise.all([RAPIER.init(), document.fonts.load('700 64px Gaegu'), document.fonts.load('700 64px "Pretendard Variable"')]);
+await Promise.all([RAPIER.init(), loadQuestions(), document.fonts.load('700 64px Gaegu'), document.fonts.load('700 64px "Pretendard Variable"')]);
 
 // --- 장면 ---
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -79,7 +81,6 @@ function readKeys() {
 
 // --- 결과 ---
 const statusEl = document.getElementById('status');
-const resultEl = document.getElementById('result');
 let statusTimer;
 function setStatus(text) {
   statusEl.textContent = text;
@@ -88,10 +89,7 @@ function setStatus(text) {
   statusTimer = setTimeout(() => statusEl.classList.remove('show'), 1800);
 }
 function showResult(kind) {
-  resultEl.querySelector('.dot').style.background = kind.color;
-  resultEl.querySelector('.label').textContent = kind.label;
-  resultEl.classList.add('show');
-  setTimeout(() => resultEl.classList.remove('show'), 3000);
+  showCard(kind, drawQuestion(kind.key));
 }
 
 // --- 크기 ---

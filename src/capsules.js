@@ -1,6 +1,7 @@
 // 캡슐: 아래 반쪽은 주제 색, 위 반쪽은 반투명. 물리는 공 하나.
 import * as THREE from 'three';
 import { CAPSULE, CAPSULE_KINDS, MACHINE as M } from './config.js';
+import { makeKindList } from './kinds.js';
 
 const R = CAPSULE.r;
 const bottomGeo = new THREE.SphereGeometry(R, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
@@ -20,22 +21,6 @@ const bottomMats = Object.fromEntries(CAPSULE_KINDS.map((k) => [
     side: THREE.DoubleSide, // 위가 투명해서 안쪽 면도 보여야 함
   }),
 ]));
-
-// 비율대로 정확한 개수를 만든 뒤 섞는다 (금색이 0개가 되는 일 없게)
-function makeKindList(n) {
-  const total = CAPSULE_KINDS.reduce((s, k) => s + k.weight, 0);
-  const list = [];
-  for (const k of CAPSULE_KINDS) {
-    const c = Math.max(1, Math.round((n * k.weight) / total));
-    for (let i = 0; i < c; i++) list.push(k);
-  }
-  while (list.length > n) list.splice(list.findIndex((k) => k.key !== 'gold'), 1);
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [list[i], list[j]] = [list[j], list[i]];
-  }
-  return list;
-}
 
 export function makeCapsuleMesh(kind) {
   const g = new THREE.Group();

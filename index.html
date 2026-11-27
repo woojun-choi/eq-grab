@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 질문 뽑기 — 시안 비교</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap">
+<style>
+  :root { --ink: #3D3833; --ink-soft: #5E5750; --cream: #FFFDF6; --line: #A08E7D; --wall: #F4E7D4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--wall); color: var(--ink); font-family: 'Pretendard Variable', system-ui, sans-serif; }
+  main { max-width: 1680px; margin: 0 auto; padding: 40px 32px 56px; }
+  h1 { margin: 0; font-family: Gaegu, sans-serif; font-size: 52px; line-height: 1.1; }
+  .lead { margin: 10px 0 32px; color: var(--ink-soft); font-size: 18px; line-height: 1.6; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+  section { background: var(--cream); border: 3px solid var(--line); border-radius: 24px; padding: 20px; }
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  h2 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+  .top a { color: var(--ink); font-weight: 700; font-size: 15px; }
+  .frame { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 2px solid var(--line); background: var(--wall); }
+  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .hint { margin: 10px 2px 16px; font-size: 14px; color: var(--ink-soft); }
+  dl { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px 14px; margin: 0; font-size: 16px; line-height: 1.55; }
+  dt { font-weight: 800; }
+  dd { margin: 0; }
+  .good { color: #4F7A43; }
+  .bad { color: #A5584A; }
+</style>
+</head>
+<body>
+<main>
+  <h1>오늘의 질문 뽑기 — 시안 비교</h1>
+  <p class="lead">같은 규칙(캡슐 색 = 주제, 집으면 질문 카드)을 3D와 2D로 만들어 봤어요. 화면을 한 번 클릭한 뒤 키보드로 해 보세요. 질문은 임시 질문이에요.</p>
+  <div class="grid">
+    <section>
+      <div class="top"><h2>A. 3D — 유리 기계</h2><a href="screen.html" target="_blank">크게 열기 ↗</a></div>
+      <div class="frame"><iframe src="screen.html" title="3D 시안"></iframe></div>
+      <p class="hint">방향키 4개로 앞뒤·좌우 이동, Space로 집기</p>
+      <dl>
+        <dt class="good">좋은 점</dt><dd>레퍼런스(기아 Lucky Grab)와 같은 입체감과 손맛. 캡슐이 굴러가는 모습이 멀리서도 눈에 띔. 4명일 때 바닥을 4칸으로 나누기 쉬움.</dd>
+        <dt class="bad">아쉬운 점</dt><dd>앞뒤 거리감이 아이·어르신에게 어려울 수 있음(조준 고리로 보완). 그래픽 카드가 있는 PC가 필요. 그림책 느낌은 덜함.</dd>
+        <dt>일정</dt><dd>지금 만든 바탕이 이쪽. 2주 일정 그대로.</dd>
+      </dl>
+    </section>
+    <section>
+      <div class="top"><h2>B. 2D — 그림책 기계</h2><a href="screen2d.html" target="_blank">크게 열기 ↗</a></div>
+      <div class="frame"><iframe src="screen2d.html" title="2D 시안"></iframe></div>
+      <p class="hint">← → 로 좌우 이동만, Space로 집기</p>
+      <dl>
+        <dt class="good">좋은 점</dt><dd>앱 디자인 키트(갈색 선, 비늘 지붕, 판자 벽)와 가장 닮음. 좌우만 움직여서 누구나 바로 앎. 가벼워서 어떤 PC·TV에서도 잘 돎. Flow 그림을 그대로 쓰기 쉬움.</dd>
+        <dt class="bad">아쉬운 점</dt><dd>입체감·손맛은 덜함. 4명이 한 줄에 서면 집게 하나가 움직일 칸이 좁아짐(기계를 더 넓게 그려야 함).</dd>
+        <dt>일정</dt><dd>3D보다 하루 이틀 빠름.</dd>
+      </dl>
+    </section>
+  </div>
+</main>
+</body>
+</html>
