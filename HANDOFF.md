@@ -1,5 +1,18 @@
 # eq-grab 인수인계 로그
 
+## 2026-11-30 (2) — 앱 톤으로 다시 + 3D 시안 추가
+
+**지금 상태**: 코드 없음. 사용자 피드백 "앱보다 장난스럽다, 응답하라 느낌 아니다" → 응답하라 실제 코드(`app/lib/ui/tokens.dart`, `kit.dart`, `crayon.dart`)를 보고 다시 그림. 같은 캔버스(https://claude.ai/artifact/7vqzFzBB2nLnCKcuayEGaP, 버전 17).
+- **2D(위 줄)**: 가는 선(1.5~2px), 앱 토큰 색 그대로(paper #F8F7F4, ink #3D3833, lamp #F6CF6E, roof #EBA88F…), 색연필 결(`crayon.png`) 덮기, 잉크색 굵은 Pretendard 글씨, Gaegu는 작은 말풍선만, 꽃가루 뺌, 은은한 불빛.
+- **폰 7장**: 굵은 테두리 → 위쪽 얇은 자리 색 띠, 주황 버튼 → 잉크색 버튼, 큰 Gaegu 숫자 → Pretendard.
+- **3D(아래 줄, 새로)**: three.js로 실제 렌더한 대기·펑 두 장. 기계·캡슐 더미·집게는 입체, 마당은 키트 SVG 그림판, 띠·카드는 2D와 같음. 소스 `docs/wireframe/3d/render3d.html`(옆에 `node_modules/three`, 응답하라 키트 `Kit_Houses_*.svg`·`Kit_Messenger_*.svg`·`crayon.png`를 두고 헤드리스 크롬 `--use-angle=swiftshader --enable-unsafe-swiftshader`로 찍음).
+- 캔버스 파랑 메모 n8에 2D vs 3D 비교와 고를 것 정리.
+- 사본: `docs/wireframe/src/`, `docs/wireframe/shots/`(3D_Idle·3D_Pop 포함).
+
+**남은 일**: 사용자가 2D / 3D / 섞기 중 고르기 → 배치 확정 → 12/1 룩 시안.
+
+**알아 둘 것**: 키트 집 SVG에는 "나·엄마·아빠" 글자가 들어 있어 3D 렌더에서는 `<text>`를 지우고 씀.
+
 ## 2026-11-30 — 와이어프레임 12장 (Claude 디자인 캔버스)
 
 **지금 상태**: 코드 없음. Claude 디자인 캔버스에 와이어프레임을 만듦 → https://claude.ai/artifact/7vqzFzBB2nLnCKcuayEGaP (비공개, 사용자만 열 수 있음).
