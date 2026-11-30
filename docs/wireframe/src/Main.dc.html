@@ -233,13 +233,13 @@ class Component extends DCLogic {
 
     const pileScale = mode === 'join' ? 0.55 : 1;
     const pile = [];
-    for (let x = 44; x < 1830; x += 50 + rnd() * 10) {
-      const h = (175 + 60 * Math.sin(x / 240) + 38 * Math.sin(x / 93 + 1.3)) * pileScale;
+    for (let x = 30; x < 1840; x += 84 + rnd() * 12) {
+      const h = (135 + 45 * Math.sin(x / 240) + 28 * Math.sin(x / 93 + 1.3)) * pileScale;
       let row = 0;
-      for (let y = 30; y < 30 + h; y += 46 + rnd() * 6) {
-        const s = 62 + Math.round(rnd() * 14);
+      for (let y = 24; y < 24 + h; y += 74 + rnd() * 8) {
+        const s = 100 + Math.round(rnd() * 14);
         const color = rnd() < 0.025 ? GOLD : CAP[Math.floor(rnd() * 4)];
-        const left = x + (row % 2 ? 22 : 0) + (rnd() - 0.5) * 12;
+        const left = x + (row % 2 ? 40 : 0) + (rnd() - 0.5) * 16;
         pile.push({ style: 'position:absolute;left:' + left.toFixed(0) + 'px;bottom:' + y.toFixed(0) + 'px;transform:rotate(' + Math.round(rnd() * 360) + 'deg);' + capStyle(color, s) });
         row++;
       }
@@ -247,10 +247,10 @@ class Component extends DCLogic {
 
     const falling = [];
     if (mode === 'join') {
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 22; i++) {
         const left = 60 + rnd() * 1780, top = 60 + rnd() * 400;
         if (left > 760 && left < 1160 && top < 470) continue;
-        falling.push({ style: 'position:absolute;left:' + left.toFixed(0) + 'px;top:' + top.toFixed(0) + 'px;transform:rotate(' + Math.round(rnd() * 360) + 'deg);' + capStyle(CAP[Math.floor(rnd() * 4)], 60 + Math.round(rnd() * 14)) });
+        falling.push({ style: 'position:absolute;left:' + left.toFixed(0) + 'px;top:' + top.toFixed(0) + 'px;transform:rotate(' + Math.round(rnd() * 360) + 'deg);' + capStyle(CAP[Math.floor(rnd() * 4)], 96 + Math.round(rnd() * 14)) });
       }
     }
 
@@ -281,7 +281,7 @@ class Component extends DCLogic {
       return {
         num: seat == null ? '' : String(seat + 1),
         color, open: !!o.open, closed: !o.open, hold: !!o.hold,
-        holdStyle: o.hold ? 'position:absolute;left:33px;top:52px;' + capStyle(o.hold, 54) : '',
+        holdStyle: o.hold ? 'position:absolute;left:26px;top:50px;' + capStyle(o.hold, 68) : '',
         cableStyle: 'position:absolute;left:' + (x - 1) + 'px;top:32px;width:2px;height:' + Math.max(0, y - 32) + 'px;background:#A08E7D;',
         boxStyle: 'position:absolute;left:' + (x - 60) + 'px;top:' + y + 'px;width:120px;height:104px;',
         numStyle: 'position:absolute;left:16px;top:0;width:88px;height:38px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#3D3833;font-variant-numeric:tabular-nums;',
