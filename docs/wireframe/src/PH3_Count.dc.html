@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>폰 — 3·2·1 · 가로로</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Pretendard';src:url(/_blob/78d43efc64deba16201971e1048fc4f9) format('truetype');font-weight:45 920;font-style:normal;font-display:swap}
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFF6D6; font-family: 'Pretendard', system-ui, sans-serif; color: #3D3833; letter-spacing: -0.02em; padding: 64px 24px 40px; display: flex; flex-direction: column; align-items: center; gap: 20px; border: 8px solid #F5B800">
+  <div style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 6px; border-radius: 20px; background: #FFFDF6; border: 2px solid #F5B800; font-size: 16px; font-weight: 700">
+    <span style="width: 30px; height: 30px; border-radius: 50%; background: #F5B800; border: 2px solid #A08E7D; font-family: 'Gaegu', cursive; font-size: 20px; display: flex; align-items: center; justify-content: center">2</span>하준이네
+  </div>
+
+  <div style="font-family: 'Gaegu', cursive; font-weight: 700; font-size: 34px; letter-spacing: 0">다 같이!</div>
+  <div style="font-family: 'Gaegu', cursive; font-weight: 700; font-size: 240px; line-height: 0.85; color: #FFFDF6; -webkit-text-stroke: 10px #3D3833; paint-order: stroke fill">3</div>
+
+  <div style="flex: 1"></div>
+
+  <svg width="200" height="140" viewBox="0 0 200 140" aria-hidden="true" style="display: block">
+    <rect x="20" y="34" width="56" height="96" rx="12" fill="#FFFDF6" stroke="#A08E7D" stroke-width="4"></rect>
+    <rect x="96" y="64" width="96" height="56" rx="12" fill="#FFFDF6" stroke="#3D3833" stroke-width="4"></rect>
+    <circle cx="112" cy="92" r="9" fill="none" stroke="#3D3833" stroke-width="3"></circle>
+    <circle cx="172" cy="92" r="12" fill="#F5B800" stroke="#3D3833" stroke-width="3"></circle>
+    <path d="M54 22 C 88 4, 128 14, 142 46" fill="none" stroke="#C9654C" stroke-width="5" stroke-linecap="round"></path>
+    <path d="M130 44 L143 50 L148 36" fill="none" stroke="#C9654C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+  </svg>
+  <div style="font-size: 26px; font-weight: 800; text-align: center; line-height: 1.35">폰을 가로로 들어 주세요</div>
+  <p style="margin: 0; font-size: 15px; color: #736B63; text-align: center; line-height: 1.5">왼손은 방향, 오른손은 집기!<br>숫자마다 폰이 톡 떨려요</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

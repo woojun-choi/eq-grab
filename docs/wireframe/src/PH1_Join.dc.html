@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>폰 — 입장</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Pretendard';src:url(/_blob/78d43efc64deba16201971e1048fc4f9) format('truetype');font-weight:45 920;font-style:normal;font-display:swap}
+body{margin:0}
+input::placeholder{color:#9A8F84}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F8F2E8; font-family: 'Pretendard', system-ui, sans-serif; color: #3D3833; letter-spacing: -0.02em; padding: 56px 24px 32px; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; align-items: center; gap: 8px">
+    <svg viewBox="0 -18 70 68" width="34" height="33" aria-hidden="true" style="display:block"><rect x="3" y="3" width="64" height="44" rx="5" fill="#FFFDF6" stroke="#A08E7D" stroke-width="2"></rect><path d="M5 6 L35 28 L65 6" fill="none" stroke="#3D3833" stroke-width="2" stroke-linejoin="round"></path><circle cx="35" cy="28" r="6" fill="#EBA88F" stroke="#A08E7D" stroke-width="1.2"></circle></svg>
+    <div style="font-family: 'Gaegu', cursive; font-weight: 700; font-size: 30px; letter-spacing: 0">오늘의 질문 뽑기</div>
+  </div>
+
+  <div style="position: relative; height: 210px; border-radius: 22px; background: #CFE8F5; border: 1.5px solid #E8E3DB; overflow: hidden">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #9DD07F; border-top: 3px solid #7DBB64"></div>
+    <div style="position: absolute; left: 40px; top: 84px; width: 76px; height: 76px; border-radius: 50%; box-sizing: border-box; border: 3px solid #A08E7D; background: linear-gradient(180deg, rgba(255,255,255,0.85) 0 46%, #A08E7D 46% 52%, #FF9B73 52% 100%); transform: rotate(-14deg)"></div>
+    <div style="position: absolute; left: 128px; top: 60px; width: 92px; height: 92px; border-radius: 50%; box-sizing: border-box; border: 3px solid #A08E7D; background: linear-gradient(180deg, rgba(255,255,255,0.85) 0 46%, #A08E7D 46% 52%, #6EC3F2 52% 100%); transform: rotate(8deg)"></div>
+    <div style="position: absolute; left: 92px; top: 132px; width: 64px; height: 64px; border-radius: 50%; box-sizing: border-box; border: 3px solid #A08E7D; background: linear-gradient(180deg, rgba(255,255,255,0.85) 0 46%, #A08E7D 46% 52%, #FFC21F 52% 100%); transform: rotate(24deg)"></div>
+    <div style="position: absolute; left: 196px; top: 128px; width: 70px; height: 70px; border-radius: 50%; box-sizing: border-box; border: 3px solid #A08E7D; background: linear-gradient(180deg, rgba(255,255,255,0.85) 0 46%, #A08E7D 46% 52%, #8CD46A 52% 100%); transform: rotate(-30deg)"></div>
+    <div style="position: absolute; left: 228px; top: 52px">
+      <svg viewBox="0 0 124 76" width="124" height="76" aria-hidden="true" style="display:block;overflow:visible"><path d="M30 62 L28 72" stroke="#3D3833" stroke-width="1.75" stroke-linecap="round"></path><path d="M40 62 L40 72" stroke="#3D3833" stroke-width="1.75" stroke-linecap="round"></path><ellipse cx="34" cy="48" rx="25" ry="16" fill="#CDCFD8" stroke="#A08E7D" stroke-width="1.6"></ellipse><path d="M18 46 Q30 38 46 48 Q34 54 18 46 Z" fill="#B6B9C6" stroke="#A08E7D" stroke-width="1.2"></path><circle cx="54" cy="28" r="11" fill="#CDCFD8" stroke="#A08E7D" stroke-width="1.6"></circle><path d="M45 35 q8 5 17 1" stroke="#8DB07E" stroke-width="3" fill="none"></path><circle cx="57" cy="25" r="2" fill="#3D3833"></circle><path d="M64 27 L71 30 L64 32 Z" fill="#F0B385" stroke="#A08E7D" stroke-width="1.2"></path><g transform="rotate(-8 94 56)"><rect x="70" y="40" width="48" height="32" rx="3" fill="#FFFDF6" stroke="#A08E7D" stroke-width="1.6"></rect><path d="M72 43 L94 58 L116 43" fill="none" stroke="#3D3833" stroke-width="1.6" stroke-linejoin="round"></path><circle cx="94" cy="58" r="5" fill="#EBA88F" stroke="#A08E7D" stroke-width="1"></circle></g></svg>
+    </div>
+    <div style="position: absolute; right: 14px; top: 14px; background: #FFFDF6; border: 1.5px solid #A08E7D; border-radius: 14px; padding: 2px 12px 4px; font-family: 'Gaegu', cursive; font-weight: 700; font-size: 20px; letter-spacing: 0; white-space: nowrap">질문 뽑으러 가자!</div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 28px; font-weight: 800; line-height: 1.3">누구네 가족이에요?</h1>
+    <p style="margin: 0; font-size: 15px; color: #736B63; line-height: 1.5">큰 화면 집게 위에 이름표로 떠요. 안 써도 괜찮아요.</p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <label for="fam" style="font-size: 14px; font-weight: 700; color: #736B63">가족 이름 (8자까지)</label>
+    <div style="display: flex; align-items: center; height: 60px; box-sizing: border-box; border: 1.5px solid #A08E7D; border-radius: 16px; background: #FFFDF6; padding: 0 16px; gap: 8px">
+      <input id="fam" type="text" maxlength="8" placeholder="예: 지민이네" style="flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: inherit; font-size: 20px; font-weight: 600; color: #3D3833">
+      <span style="font-size: 14px; color: #9A8F84">0/8</span>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #736B63">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#736B63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+    이름 말고는 아무것도 저장하지 않아요
+  </div>
+
+  <div style="flex: 1"></div>
+
+  <button type="button" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 64px; border: none; border-radius: 18px; background: #C9654C; color: #FFFFFF; font-family: inherit; font-size: 20px; font-weight: 700; cursor: pointer">참여하기</button>
+  <p style="margin: 0; text-align: center; font-size: 13px; color: #736B63">자리가 차 있으면 줄을 서고, 순서가 되면 알려 드려요</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

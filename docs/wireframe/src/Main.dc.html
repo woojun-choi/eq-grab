@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>큰 화면 — 오늘의 질문 뽑기</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Pretendard';src:url(/_blob/78d43efc64deba16201971e1048fc4f9) format('truetype');font-weight:45 920;font-style:normal;font-display:swap}
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #FFFDF6; font-family: 'Pretendard', system-ui, sans-serif; color: #3D3833; letter-spacing: -0.02em">
+
+  <!-- ===== 기계 (위 띠와 아래 띠 사이, 가로 꽉) ===== -->
+  <div style="position: absolute; left: 0; top: 112px; width: 1920px; height: 818px; overflow: hidden">
+
+    <!-- 마당 (아크릴 너머) -->
+    <div style="position: absolute; inset: 0; background: #CFE8F5"></div>
+    <div style="position: absolute; left: 1560px; top: 60px; width: 120px; height: 120px; border-radius: 50%; background: #FFE7A3; border: 3px solid #F4CF73"></div>
+    <div style="position: absolute; left: 220px; top: 90px; width: 190px; height: 56px; border-radius: 40px; background: #FFFFFF"></div>
+    <div style="position: absolute; left: 270px; top: 60px; width: 100px; height: 70px; border-radius: 50%; background: #FFFFFF"></div>
+    <div style="position: absolute; left: 1060px; top: 140px; width: 230px; height: 60px; border-radius: 40px; background: #FFFFFF"></div>
+    <div style="position: absolute; left: 1120px; top: 108px; width: 110px; height: 76px; border-radius: 50%; background: #FFFFFF"></div>
+
+    <!-- 작은 집 둘 (앱 Kit_Houses 모양) -->
+    <svg style="position: absolute; left: 520px; top: 170px" width="250" height="300" viewBox="0 0 250 300" aria-hidden="true"><rect x="196" y="20" width="22" height="60" fill="#F2D07E" stroke="#A08E7D" stroke-width="3"></rect><path d="M10 120 L125 30 L240 120 Z" fill="#EBA88F" stroke="#A08E7D" stroke-width="4" stroke-linejoin="round"></path><circle cx="125" cy="88" r="14" fill="#FFFDF6" stroke="#A08E7D" stroke-width="3"></circle><path d="M119 86 q6 -8 6 2 q0 -10 6 -2 q-2 6 -6 9 q-4 -3 -6 -9z" fill="#E58A8A"></path><rect x="30" y="118" width="190" height="182" fill="#BFD0B5" stroke="#A08E7D" stroke-width="4"></rect><rect x="52" y="140" width="52" height="52" rx="4" fill="#F6CF6E" stroke="#A08E7D" stroke-width="3"></rect><rect x="146" y="140" width="52" height="52" rx="4" fill="#FFFDF6" stroke="#A08E7D" stroke-width="3"></rect><path d="M100 300 V236 a25 25 0 0 1 50 0 V300" fill="#A9CBE3" stroke="#A08E7D" stroke-width="4"></path></svg>
+    <svg style="position: absolute; left: 1290px; top: 230px" width="200" height="240" viewBox="0 0 200 240" aria-hidden="true"><path d="M8 96 L100 22 L192 96 Z" fill="#9DB3D3" stroke="#A08E7D" stroke-width="4" stroke-linejoin="round"></path><rect x="24" y="94" width="152" height="146" fill="#F3E7CF" stroke="#A08E7D" stroke-width="4"></rect><rect x="42" y="114" width="42" height="42" rx="4" fill="#F6CF6E" stroke="#A08E7D" stroke-width="3"></rect><rect x="116" y="114" width="42" height="42" rx="4" fill="#F6CF6E" stroke="#A08E7D" stroke-width="3"></rect><path d="M80 240 V190 a20 20 0 0 1 40 0 V240" fill="#E9A28E" stroke="#A08E7D" stroke-width="4"></path></svg>
+
+    <!-- 나무 -->
+    <div style="position: absolute; left: 1752px; top: 250px; width: 26px; height: 230px; background: #B98A5E; border: 3px solid #A08E7D; border-radius: 8px"></div>
+    <div style="position: absolute; left: 1650px; top: 150px; width: 230px; height: 180px; border-radius: 50%; background: #8DC46F; border: 4px solid #A08E7D"></div>
+    <div style="position: absolute; left: 1700px; top: 110px; width: 150px; height: 130px; border-radius: 50%; background: #9DD07F; border: 4px solid #A08E7D"></div>
+
+    <!-- 잔디 -->
+    <div style="position: absolute; left: 0; top: 470px; width: 1920px; height: 348px; background: #9DD07F; border-top: 4px solid #7DBB64"></div>
+
+    <!-- 울타리 -->
+    <div style="position: absolute; left: 0; top: 420px; width: 1920px; height: 16px; background: #FFFDF6; border-top: 3px solid #A08E7D; border-bottom: 3px solid #A08E7D"></div>
+    <div style="position: absolute; left: 0; top: 380px; width: 1920px; height: 100px; display: flex; gap: 30px; padding-left: 12px">
+      <sc-for list="{{ pickets }}" as="p" hint-placeholder-count="40">
+        <div style="flex: none; width: 22px; height: 96px; background: #FFFDF6; border: 3px solid #A08E7D; border-radius: 11px 11px 3px 3px"></div>
+      </sc-for>
+    </div>
+
+    <!-- 꽃 -->
+    <sc-for list="{{ flowers }}" as="f" hint-placeholder-count="12">
+      <div style="{{ f.style }}"></div>
+    </sc-for>
+
+    <!-- 편지 친구 (앱 Kit_Messenger) : 울타리 위 비둘기, 잔디 위 강아지·고양이 -->
+    <div style="{{ pigeonStyle }}">
+      <svg viewBox="0 0 124 76" width="150" height="92" aria-hidden="true" style="display:block;overflow:visible"><path d="M30 62 L28 72" stroke="#3D3833" stroke-width="1.75" stroke-linecap="round"></path><path d="M40 62 L40 72" stroke="#3D3833" stroke-width="1.75" stroke-linecap="round"></path><ellipse cx="34" cy="48" rx="25" ry="16" fill="#CDCFD8" stroke="#A08E7D" stroke-width="1.6"></ellipse><path d="M18 46 Q30 38 46 48 Q34 54 18 46 Z" fill="#B6B9C6" stroke="#A08E7D" stroke-width="1.2"></path><circle cx="54" cy="28" r="11" fill="#CDCFD8" stroke="#A08E7D" stroke-width="1.6"></circle><path d="M45 35 q8 5 17 1" stroke="#8DB07E" stroke-width="3" fill="none"></path><circle cx="57" cy="25" r="2" fill="#3D3833"></circle><path d="M64 27 L71 30 L64 32 Z" fill="#F0B385" stroke="#A08E7D" stroke-width="1.2"></path><g transform="rotate(-8 94 56)"><rect x="70" y="40" width="48" height="32" rx="3" fill="#FFFDF6" stroke="#A08E7D" stroke-width="1.6"></rect><path d="M72 43 L94 58 L116 43" fill="none" stroke="#3D3833" stroke-width="1.6" stroke-linejoin="round"></path><circle cx="94" cy="58" r="5" fill="#EBA88F" stroke="#A08E7D" stroke-width="1"></circle></g></svg>
+    </div>
+    <div style="{{ dogStyle }}">
+      <svg viewBox="0 0 120 110" width="170" height="156" aria-hidden="true" style="display:block;overflow:visible"><ellipse cx="62" cy="80" rx="30" ry="22" fill="#E8C9A0" stroke="#A08E7D" stroke-width="1.6"></ellipse><path d="M88 72 q14 -10 12 -24" fill="none" stroke="#A08E7D" stroke-width="5" stroke-linecap="round"></path><path d="M88 72 q14 -10 12 -24" fill="none" stroke="#E8C9A0" stroke-width="3" stroke-linecap="round"></path><rect x="44" y="92" width="10" height="16" rx="5" fill="#E8C9A0" stroke="#A08E7D" stroke-width="1.4"></rect><rect x="70" y="92" width="10" height="16" rx="5" fill="#E8C9A0" stroke="#A08E7D" stroke-width="1.4"></rect><circle cx="44" cy="44" r="24" fill="#E8C9A0" stroke="#A08E7D" stroke-width="1.6"></circle><path d="M24 30 q-12 8 -6 28 q8 2 12 -8z" fill="#B98A5E" stroke="#A08E7D" stroke-width="1.4"></path><path d="M62 28 q12 6 8 26 q-8 2 -11 -8z" fill="#B98A5E" stroke="#A08E7D" stroke-width="1.4"></path><ellipse cx="44" cy="54" rx="11" ry="8" fill="#F6E4CC" stroke="#A08E7D" stroke-width="1"></ellipse><circle cx="36" cy="42" r="2.4" fill="#3D3833"></circle><circle cx="52" cy="42" r="2.4" fill="#3D3833"></circle><ellipse cx="44" cy="50" rx="3.6" ry="2.6" fill="#3D3833"></ellipse><path d="M53 64 q8 4 8 0" stroke="#C9654C" stroke-width="2" fill="none"></path></svg>
+    </div>
+    <div style="{{ catStyle }}">
+      <svg viewBox="0 0 120 110" width="160" height="147" aria-hidden="true" style="display:block;overflow:visible"><path d="M86 96 q26 -4 20 -34" fill="none" stroke="#A08E7D" stroke-width="7" stroke-linecap="round"></path><path d="M86 96 q26 -4 20 -34" fill="none" stroke="#C9CDD8" stroke-width="5" stroke-linecap="round"></path><ellipse cx="62" cy="82" rx="28" ry="22" fill="#C9CDD8" stroke="#A08E7D" stroke-width="1.6"></ellipse><rect x="46" y="94" width="10" height="14" rx="5" fill="#C9CDD8" stroke="#A08E7D" stroke-width="1.4"></rect><rect x="68" y="94" width="10" height="14" rx="5" fill="#C9CDD8" stroke="#A08E7D" stroke-width="1.4"></rect><path d="M24 30 L28 8 L42 22 Z M64 30 L60 8 L46 22 Z" fill="#C9CDD8" stroke="#A08E7D" stroke-width="1.6" stroke-linejoin="round"></path><path d="M28 14 L37 22 L30 24Z M60 14 L51 22 L58 24Z" fill="#F2A7A0"></path><circle cx="44" cy="42" r="22" fill="#C9CDD8" stroke="#A08E7D" stroke-width="1.6"></circle><path d="M36 40 q-3 -3 -6 0 M58 40 q-3 -3 -6 0" stroke="#3D3833" stroke-width="2" fill="none" stroke-linecap="round"></path><path d="M42 47 h4 l-2 2.6z" fill="#E58A8A"></path><path d="M28 48 h-10 M28 51 h-9 M60 48 h10 M60 51 h9" stroke="#A08E7D" stroke-width="1"></path><circle cx="34" cy="51" r="3" fill="#F2A7A0" opacity=".6"></circle><circle cx="54" cy="51" r="3" fill="#F2A7A0" opacity=".6"></circle></svg>
+    </div>
+
+    <!-- 뒤판: 살짝 뿌연 아크릴 -->
+    <div style="position: absolute; inset: 0; background: rgba(255, 255, 255, 0.24); backdrop-filter: blur(1.5px)"></div>
+    <div style="position: absolute; left: 36px; right: 36px; top: 46px; bottom: 40px; border: 3px solid rgba(255, 255, 255, 0.9); border-radius: 10px"></div>
+
+    <!-- 칸 점선 (플레이 때) -->
+    <sc-if value="{{ showLanes }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; left: 498px; top: 46px; bottom: 40px; border-left: 4px dashed rgba(160, 142, 125, 0.55)"></div>
+      <div style="position: absolute; left: 960px; top: 46px; bottom: 40px; border-left: 4px dashed rgba(160, 142, 125, 0.55)"></div>
+      <div style="position: absolute; left: 1422px; top: 46px; bottom: 40px; border-left: 4px dashed rgba(160, 142, 125, 0.55)"></div>
+    </sc-if>
+
+    <!-- 캡슐 더미 -->
+    <sc-for list="{{ pile }}" as="c" hint-placeholder-count="120">
+      <div style="{{ c.style }}"></div>
+    </sc-for>
+
+    <!-- 쏟아지는 캡슐 (3·2·1) -->
+    <sc-for list="{{ falling }}" as="c" hint-placeholder-count="0">
+      <div style="{{ c.style }}"></div>
+    </sc-for>
+
+    <!-- 조준 고리 -->
+    <sc-for list="{{ rings }}" as="r" hint-placeholder-count="0">
+      <div style="{{ r.style }}"></div>
+    </sc-for>
+
+    <!-- 바닥 앞턱 -->
+    <div style="position: absolute; left: 0; bottom: 0; width: 1920px; height: 40px; background: #F3E9D4; border-top: 4px solid #A08E7D"></div>
+
+    <!-- 레일 -->
+    <div style="position: absolute; left: 36px; right: 36px; top: 22px; height: 16px; background: #CDBFAF; border: 3px solid #A08E7D; border-radius: 10px"></div>
+
+    <!-- 집게 -->
+    <sc-for list="{{ claws }}" as="k" hint-placeholder-count="0">
+      <div style="{{ k.cableStyle }}"></div>
+      <sc-if value="{{ k.burst }}" hint-placeholder-val="{{ false }}">
+        <div style="{{ k.burstStyle }}"></div>
+      </sc-if>
+      <div style="{{ k.boxStyle }}">
+        <svg width="140" height="120" viewBox="0 0 140 120" aria-hidden="true" style="display: block; overflow: visible">
+          <sc-if value="{{ k.open }}" hint-placeholder-val="{{ false }}">
+            <path d="M58 52 C 24 62, 10 92, 18 116" fill="none" stroke="#8A7867" stroke-width="10" stroke-linecap="round"></path>
+            <path d="M82 52 C 116 62, 130 92, 122 116" fill="none" stroke="#8A7867" stroke-width="10" stroke-linecap="round"></path>
+          </sc-if>
+          <sc-if value="{{ k.closed }}" hint-placeholder-val="{{ true }}">
+            <path d="M58 52 C 28 66, 26 98, 44 118" fill="none" stroke="#8A7867" stroke-width="10" stroke-linecap="round"></path>
+            <path d="M82 52 C 112 66, 114 98, 96 118" fill="none" stroke="#8A7867" stroke-width="10" stroke-linecap="round"></path>
+          </sc-if>
+          <rect x="62" y="40" width="16" height="16" fill="#E8E3DB" stroke="#A08E7D" stroke-width="3"></rect>
+          <rect x="18" y="0" width="104" height="46" rx="16" fill="{{ k.color }}" stroke="#A08E7D" stroke-width="4"></rect>
+        </svg>
+        <div style="{{ k.numStyle }}">{{ k.num }}</div>
+        <sc-if value="{{ k.hold }}" hint-placeholder-val="{{ false }}">
+          <div style="{{ k.holdStyle }}"></div>
+        </sc-if>
+      </div>
+      <sc-if value="{{ k.hasTag }}" hint-placeholder-val="{{ false }}">
+        <div style="{{ k.tagStyle }}">{{ k.name }}</div>
+      </sc-if>
+      <sc-if value="{{ k.hasBubble }}" hint-placeholder-val="{{ false }}">
+        <div style="{{ k.bubbleStyle }}">{{ k.bubble }}</div>
+      </sc-if>
+    </sc-for>
+
+    <!-- 기둥 (화면 양 끝) -->
+    <div style="position: absolute; left: 0; top: 0; width: 36px; height: 818px; box-sizing: border-box; background: #FFFDF6; border: 4px solid #A08E7D; border-radius: 0 16px 16px 0"></div>
+    <div style="position: absolute; right: 0; top: 0; width: 36px; height: 818px; box-sizing: border-box; background: #FFFDF6; border: 4px solid #A08E7D; border-radius: 16px 0 0 16px"></div>
+    <!-- 앞 유리 하이라이트 한 줄 -->
+    <div style="position: absolute; left: 120px; top: 70px; width: 10px; height: 360px; border-radius: 5px; background: rgba(255, 255, 255, 0.7); transform: rotate(14deg)"></div>
+    <div style="position: absolute; left: 150px; top: 120px; width: 5px; height: 200px; border-radius: 3px; background: rgba(255, 255, 255, 0.6); transform: rotate(14deg)"></div>
+
+    <!-- 3·2·1 -->
+    <sc-if value="{{ isJoin }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; left: 0; top: 110px; width: 1920px; display: flex; flex-direction: column; align-items: center">
+        <div style="font-family: 'Gaegu', cursive; font-weight: 700; font-size: 340px; line-height: 0.9; color: #FFFDF6; -webkit-text-stroke: 14px #3D3833; paint-order: stroke fill">3</div>
+        <div style="margin-top: 8px; font-family: 'Gaegu', cursive; font-weight: 700; font-size: 72px; color: #3D3833; background: #FFFDF6; border: 4px solid #A08E7D; border-radius: 40px; padding: 0 40px">다 같이 준비!</div>
+      </div>
+    </sc-if>
+
+    <!-- 펑: 질문 카드 + 꽃가루 -->
+    <sc-if value="{{ isPop }}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{ confetti }}" as="q" hint-placeholder-count="0">
+        <div style="{{ q.style }}"></div>
+      </sc-for>
+      <div style="position: absolute; left: 330px; top: 260px; width: 840px; box-sizing: border-box; background: #FFFDF6; border: 4px solid #A08E7D; border-radius: 28px; padding: 80px 56px 36px; display: flex; flex-direction: column; align-items: center; gap: 22px; box-shadow: 0 18px 0 rgba(61, 56, 51, 0.12)">
+        <div style="position: absolute; left: -26px; top: 22px; width: 130px; height: 40px; background: rgba(233, 217, 166, 0.85); transform: rotate(-32deg)"></div>
+        <div style="position: absolute; right: -26px; top: 22px; width: 130px; height: 40px; background: rgba(242, 167, 160, 0.75); transform: rotate(32deg)"></div>
+        <svg style="position: absolute; left: 355px; top: -70px" viewBox="0 -22 70 72" width="130" height="134" aria-hidden="true"><path d="M3 8 L35 -20 L67 8 Z" fill="#F3E9D4" stroke="#A08E7D" stroke-width="2" stroke-linejoin="round"></path><rect x="3" y="6" width="64" height="41" rx="5" fill="#EADFC8" stroke="#A08E7D" stroke-width="2"></rect><rect x="12" y="-6" width="46" height="34" rx="2" fill="#FFFFFF" stroke="#A08E7D" stroke-width="1.6"></rect><path d="M19 3 H51 M19 10 H45 M19 17 H40" stroke="#B9AFA4" stroke-width="2" stroke-linecap="round"></path><path d="M3 20 L35 36 L67 20 V42 a5 5 0 0 1 -5 5 H8 a5 5 0 0 1 -5 -5 Z" fill="#FFFDF6" stroke="#A08E7D" stroke-width="2" stroke-linejoin="round"></path><circle cx="35" cy="-14" r="5" fill="#EBA88F" stroke="#A08E7D" stroke-width="1.2"></circle></svg>
+        <div style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 24px; border-radius: 26px; border: 3px solid #E8E3DB; font-size: 26px; font-weight: 700">
+          <span style="width: 30px; height: 30px; border-radius: 50%; background: #F5B800; border: 3px solid #A08E7D; display: inline-block"></span>2번 · 하준이네
+        </div>
+        <div style="font-size: 60px; font-weight: 800; line-height: 1.3; text-align: center; letter-spacing: -0.03em; white-space: nowrap">들은 말 중에 오래 기억에 남은<br>다정한 말은?</div>
+        <div style="font-family: 'Gaegu', cursive; font-weight: 700; font-size: 34px; color: #736B63">오늘 저녁, 가족에게 물어보세요</div>
+      </div>
+      <div style="position: absolute; left: 1400px; top: 300px; width: 440px; box-sizing: border-box; background: #FFFDF6; border: 6px solid #FFC21F; border-radius: 24px; padding: 28px 28px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 14px 0 rgba(61, 56, 51, 0.12)">
+        <div style="font-family: 'Gaegu', cursive; font-weight: 700; font-size: 52px; color: #C98A00">금색이다!</div>
+        <div style="font-size: 28px; font-weight: 700; text-align: center; line-height: 1.35">4번 · 서아네<br>특별 질문 + 선물</div>
+        <div style="font-size: 22px; color: #736B63">폰을 확인해 주세요</div>
+      </div>
+    </sc-if>
+  </div>
+
+  <!-- ===== 위 띠 ===== -->
+  <div style="position: absolute; left: 0; top: 0; width: 1920px; height: 112px; box-sizing: border-box; background: #FFFDF6; border-bottom: 4px solid #A08E7D; display: flex; align-items: center; gap: 32px; padding: 0 56px">
+    <div style="display: flex; align-items: center; gap: 14px; flex: none; width: 520px">
+      <svg viewBox="0 -18 70 68" width="64" height="62" aria-hidden="true" style="display:block"><rect x="3" y="3" width="64" height="44" rx="5" fill="#FFFDF6" stroke="#A08E7D" stroke-width="2"></rect><path d="M5 6 L35 28 L65 6" fill="none" stroke="#3D3833" stroke-width="2" stroke-linejoin="round"></path><circle cx="35" cy="28" r="6" fill="#EBA88F" stroke="#A08E7D" stroke-width="1.2"></circle></svg>
+      <div style="font-family: 'Gaegu', cursive; font-weight: 700; font-size: 60px; letter-spacing: 0">오늘의 질문 뽑기</div>
+    </div>
+    <div style="flex: 1; display: flex; justify-content: center; gap: 18px">
+      <sc-for list="{{ seats }}" as="s" hint-placeholder-count="4">
+        <div style="{{ s.pillStyle }}">
+          <div style="{{ s.dotStyle }}">{{ s.num }}</div>
+          <div style="{{ s.nameStyle }}">{{ s.name }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="flex: none; width: 420px; display: flex; justify-content: flex-end">
+      <sc-if value="{{ isIdle }}" hint-placeholder-val="{{ true }}">
+        <div style="font-size: 28px; font-weight: 700; color: #736B63">줄 0명 · 바로 할 수 있어요</div>
+      </sc-if>
+      <sc-if value="{{ isJoin }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: baseline; gap: 12px"><span style="font-size: 28px; font-weight: 700; color: #736B63">모집</span><span style="font-family: 'Gaegu', cursive; font-weight: 700; font-size: 64px">7초</span></div>
+      </sc-if>
+      <sc-if value="{{ isPlay }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 18px">
+          <div style="width: 260px; height: 30px; border: 4px solid #A08E7D; border-radius: 18px; background: #F3E9D4; overflow: hidden; box-sizing: border-box"><div style="width: 73%; height: 100%; background: #8CD46A"></div></div>
+          <div style="font-family: 'Gaegu', cursive; font-weight: 700; font-size: 64px; width: 110px">11초</div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="font-size: 28px; font-weight: 700; color: #736B63">폰에서 캡슐을 열어요</div>
+      </sc-if>
+    </div>
+  </div>
+
+  <!-- ===== 아래 띠 ===== -->
+  <div style="position: absolute; left: 0; bottom: 0; width: 1920px; height: 150px; box-sizing: border-box; background: #FFFDF6; border-top: 4px solid #A08E7D; display: flex; align-items: center; gap: 32px; padding: 0 56px">
+    <div style="flex: none; width: 118px; height: 118px; box-sizing: border-box; border: 4px solid #3D3833; border-radius: 12px; background: #FFFFFF; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; padding: 9px">
+      <sc-for list="{{ qr }}" as="b" hint-placeholder-count="49">
+        <div style="{{ b.style }}"></div>
+      </sc-for>
+    </div>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+      <div style="font-family: 'Gaegu', cursive; font-weight: 700; font-size: 50px; letter-spacing: 0">QR을 찍고 오늘의 질문을 뽑아 보세요</div>
+      <div style="font-size: 24px; color: #736B63; font-weight: 500">내 폰이 게임 패드가 돼요 · 최대 4명 같이 · 아무것도 저장하지 않아요</div>
+    </div>
+    <div style="flex: none; display: flex; align-items: center; gap: 18px; padding: 14px 28px; border: 3px dashed #E0C068; border-radius: 24px">
+      <div style="width: 72px; height: 72px; border-radius: 50%; box-sizing: border-box; border: 4px solid #A08E7D; background: linear-gradient(180deg, rgba(255,255,255,0.85) 0 47%, #A08E7D 47% 53%, #FFC21F 53% 100%)"></div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <div style="font-family: 'Gaegu', cursive; font-weight: 700; font-size: 40px; letter-spacing: 0">금색 캡슐엔 선물이!</div>
+        <div style="font-size: 22px; color: #736B63; font-weight: 600">남은 선물 5개 (보여 줄지 미정)</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["idle","join","play","wait","pop"],"default":"idle"},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'idle';
+    let seed = 11;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const CAP = ['#FF9B73', '#FFD34A', '#6EC3F2', '#8CD46A'];
+    const GOLD = '#FFC21F';
+    const SEAT = ['#F2645A', '#F5B800', '#3F8EF0', '#3DB36B'];
+    const SEAT_TEXT = ['#FFFFFF', '#3D3833', '#FFFFFF', '#FFFFFF'];
+    const capStyle = (color, size) =>
+      'border-radius:50%;box-sizing:border-box;border:3px solid #A08E7D;width:' + size + 'px;height:' + size + 'px;' +
+      'background:linear-gradient(180deg, rgba(255,255,255,0.78) 0 46%, #A08E7D 46% 52%, ' + color + ' 52% 100%);' +
+      'box-shadow: inset 7px 7px 0 rgba(255,255,255,0.55), inset -6px -7px 0 rgba(61,56,51,0.10);';
+
+    // 캡슐 더미
+    const pileScale = mode === 'join' ? 0.55 : 1;
+    const pile = [];
+    let col = 0;
+    for (let x = 44; x < 1830; x += 50 + rnd() * 10) {
+      const h = (175 + 60 * Math.sin(x / 240) + 38 * Math.sin(x / 93 + 1.3)) * pileScale;
+      let row = 0;
+      for (let y = 34; y < 34 + h; y += 46 + rnd() * 6) {
+        const s = 62 + Math.round(rnd() * 14);
+        const g = rnd() < 0.025;
+        const color = g ? GOLD : CAP[Math.floor(rnd() * 4)];
+        const left = x + (row % 2 ? 22 : 0) + (rnd() - 0.5) * 12;
+        const rot = Math.round(rnd() * 360);
+        pile.push({ style: 'position:absolute;left:' + left.toFixed(0) + 'px;bottom:' + y.toFixed(0) + 'px;transform:rotate(' + rot + 'deg);' + capStyle(color, s) });
+        row++;
+      }
+      col++;
+    }
+
+    // 쏟아지는 캡슐
+    const falling = [];
+    if (mode === 'join') {
+      for (let i = 0; i < 46; i++) {
+        const left = 60 + rnd() * 1780;
+        const top = 60 + rnd() * 420;
+        const s = 60 + Math.round(rnd() * 14);
+        const color = CAP[Math.floor(rnd() * 4)];
+        falling.push({ style: 'position:absolute;left:' + left.toFixed(0) + 'px;top:' + top.toFixed(0) + 'px;transform:rotate(' + Math.round(rnd() * 360) + 'deg);' + capStyle(color, s) });
+      }
+    }
+
+    // 자리
+    const people = ['지민이네', '하준이네', '도윤이네', '서아네'];
+    let filled = 0;
+    if (mode === 'join') filled = 2;
+    if (mode === 'play' || mode === 'wait' || mode === 'pop') filled = 4;
+    const seats = [0, 1, 2, 3].map((i) => {
+      const on = i < filled;
+      return {
+        num: String(i + 1),
+        name: on ? people[i] : (mode === 'join' ? '들어오세요' : '빈자리'),
+        pillStyle: 'display:flex;align-items:center;gap:12px;height:64px;box-sizing:border-box;padding:0 22px 0 8px;border-radius:32px;' +
+          (on ? 'background:#FFFDF6;border:4px solid ' + SEAT[i] + ';' : 'background:transparent;border:3px dashed #C9BBAB;'),
+        dotStyle: 'width:44px;height:44px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-family:Gaegu,cursive;font-weight:700;font-size:30px;' +
+          (on ? 'background:' + SEAT[i] + ';color:' + SEAT_TEXT[i] + ';border:3px solid #A08E7D;' : 'background:#F3EEE6;color:#9A8F84;border:3px solid #D8CFC4;'),
+        nameStyle: 'font-size:26px;font-weight:700;white-space:nowrap;' + (on ? 'color:#3D3833;' : 'color:#9A8F84;')
+      };
+    });
+
+    // 집게
+    const LANE = [267, 729, 1191, 1653];
+    const claws = [];
+    const mk = (o) => {
+      const x = o.x, y = o.y;
+      const color = o.seat == null ? '#F3E9D4' : SEAT[o.seat];
+      const holdColor = o.hold || null;
+      return {
+        num: o.seat == null ? '' : String(o.seat + 1),
+        color,
+        open: !!o.open,
+        closed: !o.open,
+        hold: !!holdColor,
+        holdStyle: holdColor ? 'position:absolute;left:41px;top:62px;' + capStyle(holdColor, 58) + (o.glow ? 'outline:6px solid rgba(255,255,255,0.9);' : '') : '',
+        cableStyle: 'position:absolute;left:' + (x - 3) + 'px;top:38px;width:6px;height:' + Math.max(0, y - 38) + 'px;background:#8A7867;border-radius:3px;',
+        boxStyle: 'position:absolute;left:' + (x - 70) + 'px;top:' + y + 'px;width:140px;height:120px;',
+        numStyle: 'position:absolute;left:18px;top:0;width:104px;height:46px;display:flex;align-items:center;justify-content:center;font-family:Gaegu,cursive;font-weight:700;font-size:38px;color:' + (o.seat == null ? '#A08E7D' : SEAT_TEXT[o.seat]) + ';',
+        hasTag: o.seat != null,
+        name: o.seat == null ? '' : people[o.seat],
+        tagStyle: 'position:absolute;left:' + (x + 62) + 'px;top:' + (y + 2) + 'px;height:44px;box-sizing:border-box;padding:0 16px;border-radius:22px;display:flex;align-items:center;font-size:24px;font-weight:700;white-space:nowrap;background:#FFFDF6;border:3px solid ' + color + ';',
+        hasBubble: !!o.bubble,
+        bubble: o.bubble || '',
+        bubbleStyle: 'position:absolute;left:' + (x + 56) + 'px;top:' + (y + 72) + 'px;box-sizing:border-box;padding:4px 22px 8px;border-radius:22px;background:#FFFDF6;border:3px solid #3D3833;font-family:Gaegu,cursive;font-weight:700;font-size:40px;white-space:nowrap;letter-spacing:0;',
+        burst: !!o.burst,
+        burstStyle: o.burst ? 'position:absolute;left:' + (x - 130) + 'px;top:' + (y - 40) + 'px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle, rgba(255,214,90,0.95) 0 30%, rgba(255,214,90,0.45) 31% 55%, rgba(255,214,90,0) 56%);' : ''
+      };
+    };
+    if (mode === 'idle') claws.push(mk({ x: 1130, y: 230, hold: '#6EC3F2' }));
+    if (mode === 'join') {
+      claws.push(mk({ seat: 0, x: LANE[0], y: 60 }));
+      claws.push(mk({ seat: 1, x: LANE[1] - 170, y: 170, bubble: '안녕!' }));
+    }
+    if (mode === 'play') {
+      claws.push(mk({ x: LANE[0] - 60, y: 120, open: true }));
+      claws.push(mk({ x: LANE[1] + 70, y: 120, open: true }));
+      claws.push(mk({ x: LANE[2] - 20, y: 300, open: true, bubble: 'GRAB!' }));
+      claws.push(mk({ x: LANE[3] + 40, y: 120, open: true }));
+      claws.forEach((c, i) => { c.hasTag = true; c.name = people[i]; c.num = String(i + 1); });
+    }
+    if (mode === 'wait') {
+      const holds = ['#6EC3F2', '#FF9B73', '#8CD46A', GOLD];
+      [0, 1, 2, 3].forEach((i) => claws.push(mk({ seat: i, x: LANE[i] - 40, y: 70, hold: holds[i], glow: true, bubble: '폰을 봐!' })));
+    }
+    if (mode === 'pop') {
+      claws.push(mk({ seat: 0, x: LANE[0] - 40, y: 70, hold: '#6EC3F2', bubble: '폰을 봐!' }));
+      claws.push(mk({ seat: 2, x: LANE[2] - 40, y: 70, hold: '#8CD46A', bubble: '폰을 봐!' }));
+      claws.push(mk({ seat: 3, x: LANE[3] - 40, y: 70, hold: GOLD, burst: true }));
+    }
+    if (mode === 'play') {
+      // play 집게에 seat 색 다시 입히기
+      claws.forEach((c, i) => {
+        c.color = SEAT[i];
+        c.numStyle = c.numStyle.replace(/color:[^;]+;$/, 'color:' + SEAT_TEXT[i] + ';');
+        c.tagStyle = c.tagStyle.replace(/border:3px solid [^;]+;$/, 'border:3px solid ' + SEAT[i] + ';');
+      });
+    }
+
+    // 조준 고리
+    const rings = [];
+    if (mode === 'play') {
+      const xs = [LANE[0] - 60, LANE[1] + 70, LANE[2] - 20, LANE[3] + 40];
+      xs.forEach((x, i) => rings.push({ style: 'position:absolute;left:' + (x - 70) + 'px;top:520px;width:140px;height:44px;box-sizing:border-box;border-radius:50%;border:5px dashed ' + SEAT[i] + ';background:rgba(255,255,255,0.35);' }));
+    }
+
+    // 꽃가루
+    const confetti = [];
+    if (mode === 'pop') {
+      const cc = ['#FF9B73', '#FFD34A', '#6EC3F2', '#8CD46A', '#FFFFFF', '#F2A7A0'];
+      for (let i = 0; i < 70; i++) {
+        const left = 200 + rnd() * 1700;
+        const top = 40 + rnd() * 560;
+        const w = 14 + rnd() * 14, h = 8 + rnd() * 10;
+        confetti.push({ style: 'position:absolute;left:' + left.toFixed(0) + 'px;top:' + top.toFixed(0) + 'px;width:' + w.toFixed(0) + 'px;height:' + h.toFixed(0) + 'px;border-radius:3px;background:' + cc[i % cc.length] + ';border:2px solid #A08E7D;transform:rotate(' + Math.round(rnd() * 180) + 'deg);' });
+      }
+    }
+
+    // 꽃
+    const flowers = [];
+    const fc = ['#F2A7A0', '#E58A8A', '#F6CF6E', '#FFFFFF'];
+    for (let i = 0; i < 26; i++) {
+      const left = 30 + i * 72 + rnd() * 20;
+      flowers.push({ style: 'position:absolute;left:' + left.toFixed(0) + 'px;top:' + (474 + rnd() * 14).toFixed(0) + 'px;width:20px;height:20px;border-radius:50%;background:' + fc[i % 4] + ';border:3px solid #A08E7D;' });
+    }
+
+    // QR 자리 (가짜 무늬)
+    const qr = [];
+    const finder = (r, c) => (r < 2 && c < 2) || (r < 2 && c > 4) || (r > 4 && c < 2);
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) {
+      const on = finder(r, c) || rnd() < 0.45;
+      qr.push({ style: 'border-radius:2px;background:' + (on ? '#3D3833' : 'transparent') + ';' });
+    }
+
+    const jump = mode === 'pop' ? -40 : 0;
+    return {
+      pile, falling, seats, claws, rings, confetti, flowers, qr,
+      pickets: Array.from({ length: 37 }, (_, i) => ({ i })),
+      pigeonStyle: 'position:absolute;left:300px;top:' + (300 + jump) + 'px;',
+      dogStyle: 'position:absolute;left:1490px;top:' + (330 + jump) + 'px;',
+      catStyle: 'position:absolute;left:100px;top:' + (340 + jump) + 'px;',
+      isIdle: mode === 'idle', isJoin: mode === 'join', isPlay: mode === 'play',
+      isOpen: mode === 'wait' || mode === 'pop', isPop: mode === 'pop',
+      showLanes: mode === 'play' || mode === 'wait' || mode === 'pop'
+    };
+  }
+}
+</script>
+</body>
+</html>
