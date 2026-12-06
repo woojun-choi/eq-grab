@@ -1,5 +1,13 @@
 # eq-grab 인수인계 로그
 
+## 2026-12-01 — 캡슐 크게·적게, 2D/3D 비교 이미지
+
+**지금 상태**: 코드 없음. 와이어프레임 캔버스(https://claude.ai/artifact/7vqzFzBB2nLnCKcuayEGaP, 버전 19)에서 사용자 요청대로 2D·3D 모두 캡슐을 약 1.6배 키우고 수를 절반 아래로 줄임(2D는 더미 높이도 낮춰 마당이 보이게). 2D/3D를 나란히 붙인 비교 이미지 `docs/wireframe/shots/compare_2D_3D.png`(왼쪽 2D, 오른쪽 3D / 위 대기, 아래 펑)를 만들어 보여 줌.
+
+**남은 일**: 사용자가 **2D / 3D 중 하나를 고르기** → 배치 확정 → 룩 시안 → 제작(일정상 12/11 마감, 12/18 DP 시연). 사용자 몫: 질문·금색 선물 내용(12/7), 장소·TV·인터넷 확인(12/8), Supabase 키.
+
+**알아 둘 것**: 3D 렌더 소스는 `docs/wireframe/3d/render3d.html`(three 0.170, 키트 SVG와 `crayon.png`를 옆에 두고 찍음). 캔버스의 2D 큰 화면은 `Main.dc.html` 하나가 `mode`로 다섯 장면을 그림. 일정이 하루 이상 밀려 있음(12/1 룩 시안 예정이었음).
+
 ## 2026-11-30 (2) — 앱 톤으로 다시 + 3D 시안 추가
 
 **지금 상태**: 코드 없음. 사용자 피드백 "앱보다 장난스럽다, 응답하라 느낌 아니다" → 응답하라 실제 코드(`app/lib/ui/tokens.dart`, `kit.dart`, `crayon.dart`)를 보고 다시 그림. 같은 캔버스(https://claude.ai/artifact/7vqzFzBB2nLnCKcuayEGaP, 버전 17).
