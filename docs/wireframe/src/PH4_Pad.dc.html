@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>폰 — 게임 패드 (가로)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Pretendard';src:url(/_blob/78d43efc64deba16201971e1048fc4f9) format('truetype');font-weight:45 920;font-style:normal;font-display:swap}
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 844px; height: 390px; box-sizing: border-box; background: #F8F7F4; font-family: 'Pretendard', system-ui, sans-serif; color: #3D3833; letter-spacing: -0.02em; border-top: 6px solid #E9B949; padding: 20px 56px; display: flex; align-items: center; justify-content: space-between">
+
+  <!-- 왼쪽: 십자 방향키 -->
+  <div style="width: 250px; height: 250px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 0">
+    <div></div>
+    <button type="button" aria-label="위로" style="border: 4px solid #A08E7D; border-bottom: none; border-radius: 22px 22px 0 0; background: #FFFDF6; box-shadow: inset 0 -6px 0 #E8E3DB; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+      <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6 L19 16 H5 Z" fill="#3D3833"></path></svg>
+    </button>
+    <div></div>
+    <button type="button" aria-label="왼쪽으로" style="border: 4px solid #A08E7D; border-right: none; border-radius: 22px 0 0 22px; background: #FFFDF6; box-shadow: inset 0 -6px 0 #E8E3DB; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+      <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 L16 5 V19 Z" fill="#3D3833"></path></svg>
+    </button>
+    <div style="background: #FFFDF6; border-top: 4px solid #FFFDF6; display: flex; align-items: center; justify-content: center"><div style="width: 30px; height: 30px; border-radius: 50%; background: #F1EEE8; border: 3px solid #D8CFC4"></div></div>
+    <button type="button" aria-label="오른쪽으로" style="border: 4px solid #A08E7D; border-left: none; border-radius: 0 22px 22px 0; background: #E9B949; box-shadow: inset 0 6px 0 rgba(61,56,51,0.18); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+      <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 12 L8 5 V19 Z" fill="#3D3833"></path></svg>
+    </button>
+    <div></div>
+    <button type="button" aria-label="아래로" style="border: 4px solid #A08E7D; border-top: none; border-radius: 0 0 22px 22px; background: #FFFDF6; box-shadow: inset 0 -6px 0 #E8E3DB; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+      <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18 L5 8 H19 Z" fill="#3D3833"></path></svg>
+    </button>
+    <div></div>
+  </div>
+
+  <!-- 가운데: 내 자리 · 시간 -->
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; width: 200px">
+    <div style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 6px; border-radius: 20px; background: #FFFDF6; border: 2px solid #E9B949; font-size: 16px; font-weight: 700; white-space: nowrap">
+      <span style="width: 30px; height: 30px; border-radius: 50%; background: #E9B949; border: 2px solid #A08E7D; font-family: 'Pretendard', sans-serif; font-size: 20px; display: flex; align-items: center; justify-content: center">2</span>하준이네
+    </div>
+    <div style="font-family: 'Pretendard', sans-serif; font-weight: 800; font-size: 52px; line-height: 1">11초</div>
+    <div style="width: 180px; height: 14px; border-radius: 7px; background: #F1EEE8; overflow: hidden"><div style="width: 73%; height: 100%; background: #A8C69A"></div></div>
+    <div style="font-size: 13px; color: #736B63; text-align: center; line-height: 1.45">누르는 동안 움직이고<br>떼면 멈춰요</div>
+  </div>
+
+  <!-- 오른쪽: 큰 집기 버튼 -->
+  <button type="button" style="width: 210px; height: 210px; border-radius: 50%; border: 6px solid #A08E7D; background: #E9B949; box-shadow: inset 0 -14px 0 rgba(61,56,51,0.16), 0 8px 0 #A08E7D; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; padding: 0; font-family: inherit; color: #3D3833">
+    <span style="font-family: 'Pretendard', sans-serif; font-weight: 800; font-size: 51px; letter-spacing: -0.02em; line-height: 1">집기!</span>
+    <span style="font-size: 15px; font-weight: 700">한 번만 눌러요</span>
+  </button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":844,"height":390}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
