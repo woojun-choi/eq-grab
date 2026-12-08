@@ -19,7 +19,7 @@ export class Claw {
     this.held = null; this.dropAt = Infinity;
     this.onDone = null;      // ({cap, dropped}) => {}
     this.onEvent = null;     // 'close' | 'catch' | 'drop' (소리용)
-    this.pusher = caps.makePusher(.42);
+    this.pusher = caps.makePusher(.38);
 
     this.root = new THREE.Group(); scene.add(this.root);
     this.carriage = new THREE.Mesh(new THREE.BoxGeometry(.7, .28, .5), metal); this.root.add(this.carriage);
@@ -28,14 +28,14 @@ export class Claw {
     this.setColor(color);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(.4, .05, 12, 40), metal); ring.rotation.x = Math.PI / 2; ring.position.y = -.1; this.head.add(ring);
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(.28, -.1, 0), new THREE.Vector3(.44, -.45, 0), new THREE.Vector3(.42, -.85, 0), new THREE.Vector3(.2, -1.12, 0)]);
+      new THREE.Vector3(.3, -.1, 0), new THREE.Vector3(.6, -.48, 0), new THREE.Vector3(.7, -.98, 0), new THREE.Vector3(.4, -1.36, 0)]);   // 캡슐(반지름 .6)을 감쌀 만큼 크게
     const prongGeo = new THREE.TubeGeometry(curve, 24, .065, 10);
     this.pivots = [];
     for (let i = 0; i < 3; i++) {
       const turn = new THREE.Group(); turn.rotation.y = i * Math.PI * 2 / 3 + .4;
       const pivot = new THREE.Group(); pivot.position.set(.28, -.1, 0);
       const prong = new THREE.Mesh(prongGeo, metal); prong.position.set(-.28, .1, 0);
-      const tip = new THREE.Mesh(new THREE.SphereGeometry(.085, 16, 12), metal); tip.position.set(-.08, -1.02, 0);
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(.085, 16, 12), metal); tip.position.set(.12, -1.26, 0);
       pivot.add(prong, tip); turn.add(pivot); this.head.add(turn); this.pivots.push(pivot);
     }
     this.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
@@ -101,8 +101,8 @@ export class Claw {
         this.z = THREE.MathUtils.clamp(this.z + (p.z - this.z) * k, -D + .9, -.9);
       }
       const floor = Math.max(this.caps.surfaceY(this.x, this.z) + CLAW.tipOffset - CAPSULE.R * 1.1, CLAW.tipOffset + .05);
-      this.y -= CLAW.downSpeed * dt;
-      if (this.y <= floor) { this.y = floor; this.state = 'close'; this.timer = .4; this.openTarget = .05; this.onEvent?.('close'); }
+      this.y -= CLAW.downSpeed * Math.min(1, Math.max(.5, (this.y - floor) / 1.2)) * dt;   // 더미 가까이 오면 천천히(캡슐이 덜 튄다)
+      if (this.y <= floor + .01) { this.y = Math.max(this.y, floor); this.state = 'close'; this.timer = .45; this.openTarget = .05; this.onEvent?.('close'); }
     } else if (this.state === 'close') {
       this.timer -= dt;
       if (this.timer <= 0) {
@@ -110,14 +110,17 @@ export class Claw {
         if (!cap && this.sure) cap = (this.target && !this.target.held && this.target) || this.caps.nearest(this.x, this.y - CLAW.tipOffset + CAPSULE.R, this.z, 4);
         this.target = null;
         if (cap) {
-          this.held = cap; this.caps.hold(cap); this.openTarget = .12; this.onEvent?.('catch');
+          this.held = cap; this.caps.hold(cap); this.openTarget = .12; this.onEvent?.('catch'); this.holdK = 0;
           this.dropAt = Math.random() < this.missChance ? this.y + (CLAW.topY - this.y) * (.35 + Math.random() * .35) : Infinity;
         }
         this.dropped = false;
-        this.state = 'up';
+        this.state = 'grip'; this.timer = this.held ? .35 : .15; this.upV = 0;
       }
+    } else if (this.state === 'grip') {           // 꽉 쥐고 잠깐 멈췄다가
+      this.timer -= dt; if (this.timer <= 0) this.state = 'up';
     } else if (this.state === 'up') {
-      this.y += CLAW.upSpeed * dt;
+      this.upV = Math.min(CLAW.upSpeed, (this.upV || 0) + CLAW.upSpeed * 2.5 * dt);   // 천천히 출발
+      this.y += this.upV * dt;
       if (this.held && this.y >= this.dropAt) { this.caps.release(this.held); this.held = null; this.dropped = true; this.openTarget = .45; this.onEvent?.('drop'); }
       if (this.y >= CLAW.topY) {
         this.y = CLAW.topY; this.state = 'idle';
@@ -142,10 +145,12 @@ export class Claw {
     this.cable.position.set(this.x, this.y + .5 + len / 2, this.z); this.cable.scale.y = Math.max(len, .01);
     for (const p of this.pivots) p.rotation.z = this.open * .55 - .1;
     if (this.held) {
-      const hx = this.x + Math.sin(this.tiltZ) * .98, hz = this.z - Math.sin(this.tiltX) * .98;
-      this.caps.moveHeld(this.held, hx, this.y - .98, hz);
+      const r = CLAW.holdY, hx = this.x + Math.sin(this.tiltZ) * r, hz = this.z - Math.sin(this.tiltX) * r, hy = this.y - r;
+      this.holdK = Math.min(1, (this.holdK ?? 1) + dt * 4);            // 잡는 순간 순간이동하지 않고 발 사이로 스르륵
+      const p = this.held.body.translation(), k = this.holdK < 1 ? 1 - Math.exp(-dt * 14) : 1;
+      this.caps.moveHeld(this.held, p.x + (hx - p.x) * k, p.y + (hy - p.y) * k, p.z + (hz - p.z) * k);
     }
-    const busy = this.state === 'down' || this.state === 'close' || this.state === 'up';
-    this.pusher.set(this.x, busy ? this.y - .75 : H + 3, this.z);
+    const busy = this.state === 'down' || this.state === 'close' || this.state === 'grip' || this.state === 'up';
+    this.pusher.set(this.x, busy ? this.y - .8 : H + 3, this.z);
   }
 }
