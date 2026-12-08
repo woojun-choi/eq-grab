@@ -9,6 +9,7 @@ import { loadDeck, createGift } from './draws.js';
 import { burst, stepConfetti } from './confetti.js';
 import { ROOM, screenNet, onConnection } from './net.js';
 import qrcode from '../vendor/qrcode.js';
+import { withSubject } from './text.js';
 
 const { W, D } = BOX;
 const $ = id => document.getElementById(id);
@@ -44,7 +45,7 @@ const playURL = `${playBase}?room=${ROOM}`;
 // ---------- 상태
 const game = { phase: 'attract', timer: 0, demoTimer: 4, usedQ: [], endAt: 0, t: 0, joins: {}, inputs: {}, round: 0 };
 const players = () => seats.filter(s => s.player);
-const NAMES = ['지민이네', '하준이네', '서아네', '도윤이네', '하윤이네', '시우네', '지호네', '수아네'];
+const NAMES = ['지민', '하준', '서아', '도윤', '하윤', '시우', '지호', '수아'];  // 키보드 시험용
 
 function setPhase(p, timer = 0) { game.phase = p; game.timer = timer; render(); }
 
@@ -241,7 +242,7 @@ function render() {
   const two = players().length === 2;
   $('cards').innerHTML = done.map(s => {
     const p = s.player, cx = two ? (s.i === 0 ? 500 : 1420) : 960;
-    const who = `<div class="who"><div class="dot" style="background:${s.color}">${s.i + 1}</div>${p.name}가 뽑은 ${p.isGift ? '캡슐' : '질문'}</div>`;
+    const who = `<div class="who"><div class="dot" style="background:${s.color}">${s.i + 1}</div>${withSubject(p.name)} 뽑은 ${p.isGift ? '캡슐' : '질문'}</div>`;
     const tapes = `<div class="tape" style="left:56px;background-color:#FFD34A;transform:rotate(-6deg)"></div><div class="tape" style="right:56px;background-color:#FF9B73;transform:rotate(5deg)"></div>`;
     if (p.isGift) return `<div class="card gift ${two ? 'two' : ''}" style="left:${cx}px">${tapes}${who}
       <div class="q"><span class="big">🎁</span><br>오늘 단 하나,<br>기프티콘 당첨!</div><div class="s">부스 스태프에게 폰 화면을 보여 주세요</div></div>`;

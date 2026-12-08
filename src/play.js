@@ -3,6 +3,7 @@
 import { ROOM, phoneId, phoneNet, onConnection } from './net.js';
 import { APP_LINKS, TRIES } from './config.js';
 import qrcode from '../vendor/qrcode.js';
+import { withSubject, DEFAULT_NAME } from './text.js';
 
 const id = phoneId();
 const app = document.getElementById('app');
@@ -35,7 +36,7 @@ phoneNet.onMyJoin(id, j => {
   if (!j && had && joined) { joined = false; sessionStorage.removeItem('eqgrab.joined'); }  // 판이 끝나 큰 화면이 줄에서 뺌
   draw();
 });
-if (joined) phoneNet.join(id, name || '우리 가족');   // 새로고침해도 자리·줄 유지
+if (joined) phoneNet.join(id, name || DEFAULT_NAME);   // 새로고침해도 자리·줄 유지
 
 async function doJoin() {
   const v = (document.getElementById('nm')?.value || '').trim().slice(0, 8);
@@ -44,7 +45,7 @@ async function doJoin() {
   const seatNow = st?.seats?.find(s => s && s.id === id);
   skipRound = seatNow && ['done', 'out'].includes(seatNow.state) ? st.round : null;
   hideBand(); buzz(30);
-  await phoneNet.join(id, v || '우리 가족', skipRound);
+  await phoneNet.join(id, v || DEFAULT_NAME, skipRound);
   draw();
 }
 function leave() { joined = false; sessionStorage.removeItem('eqgrab.joined'); phoneNet.leave(id); draw(); }
@@ -98,7 +99,7 @@ function draw() {
     const wait = (st?.queue?.length || 0) + (st?.seats?.filter(Boolean).length || 0);
     app.innerHTML = `${top}<div class="mid"><div class="cap wobble"></div>
       <h1>폰이 게임 패드가 돼요</h1><p>캡슐을 집으면 TV에<br>오늘 저녁 가족에게 물어볼 질문이 떠요</p></div>
-      <div class="col"><input id="nm" class="name" maxlength="8" placeholder="우리 가족 이름 (예: 지민이네)" value="${esc(name)}" autocomplete="off">
+      <div class="col"><input id="nm" class="name" maxlength="8" placeholder="내 이름 (예: 지민)" value="${esc(name)}" autocomplete="off">
       <button class="btn" id="go">참여하기</button>
       <div class="note">${wait ? `지금 ${wait}명이 하고 있거나 기다려요 · ` : ''}아무것도 저장하지 않아요</div></div>`;
     document.getElementById('go').onclick = doJoin;
@@ -137,7 +138,7 @@ function draw() {
     const r = mine.result;
     app.innerHTML = `${top}<div class="mid" style="justify-content:flex-start;padding-top:24px">
       <div class="card"><div class="tape" style="left:24px;background-color:#FFD34A;transform:rotate(-6deg)"></div><div class="tape" style="right:24px;background-color:#FF9B73;transform:rotate(5deg)"></div>
-        <span class="who"><i style="background:${mine.color}">${mine.n}</i>${esc(mine.name)}가 뽑은 질문</span>
+        <span class="who"><i style="background:${mine.color}">${mine.n}</i>${esc(withSubject(mine.name))} 뽑은 질문</span>
         <div class="q">${esc(r.text)}</div>${r.choices ? `<div class="ch">${r.choices.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}
         <div class="s">오늘 저녁, 가족에게 물어보세요</div></div></div>
       <div class="col" style="margin-top:18px"><button class="btn" id="share">가족 단톡방에 이미지로 보내기</button>
@@ -246,7 +247,7 @@ async function cardBlob(r, m) {
   x.fillStyle = '#3D3833'; x.font = `800 44px ${F}`; x.textBaseline = 'middle'; x.fillText('오늘의 질문', 170, 96);
   // 질문
   x.textAlign = 'center'; x.font = `700 32px ${F}`; x.fillStyle = '#8F877F';
-  x.fillText(`${m.name}가 뽑은 질문`, W / 2, 290);
+  x.fillText(`${withSubject(m.name)} 뽑은 질문`, W / 2, 290);
   x.font = `800 76px ${F}`; x.fillStyle = '#3D3833';
   const lines = wrap(x, r.text, W - 320).slice(0, 5);
   const lh = 100, y0 = 600 - (lines.length - 1) * lh / 2;
@@ -268,7 +269,7 @@ async function shareCard(r, m) {
   const blob = await cardBlob(r, m);
   const file = new File([blob], '오늘의질문.png', { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: '오늘의 질문', text: `오늘 저녁 우리 가족 질문: ${r.text}` }); return; }
+    try { await navigator.share({ files: [file], title: '오늘의 질문', text: `오늘 저녁 우리 가족에게 묻고 싶은 질문: ${r.text}` }); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   download(blob);
