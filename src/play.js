@@ -201,6 +201,7 @@ function hud(seat) {
   if (tr) tr.innerHTML = Array.from({ length: TRIES }, (_, k) => `<span class="${k < seat.tries ? 'used' : ''}"></span>`).join('');
 }
 let dx = 0, dz = 0, pad3d = null;
+const sideways = () => matchMedia('(orientation: portrait)').matches;
 function send() { phoneNet.input(id, dx, dz, g, gSid); }
 // 입체 십자키: 옆면(아래로 밀린 같은 모양) + 윗면 + 새긴 화살표
 const crossSVG = (() => {
@@ -226,7 +227,8 @@ function bindPad() {
   };
   const fromPointer = e => {
     const r = pad.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1;
+    let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1;
+    if (sideways()) [x, y] = [y, -x];                        // 화면을 90° 돌려 그린 중이면 손가락 방향도 돌린다
     if (Math.hypot(x, y) < .22) return setDir(0, 0);
     const a = Math.atan2(y, x), s = Math.PI / 8;              // 8방향
     setDir(Math.abs(a) < 3 * s ? 1 : Math.abs(a) > 5 * s ? -1 : 0, a > s && a < 7 * s ? 1 : a < -s && a > -7 * s ? -1 : 0);

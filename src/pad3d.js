@@ -7,8 +7,8 @@ export function preload3d() {
   return THREE;
 }
 
-const TILT = 30 * Math.PI / 180;   // 카메라가 살짝 비스듬히 내려다본다
-const LEAN = .11;                  // 십자키가 기우는 정도(라디안)
+const TILT = 14 * Math.PI / 180;   // 카메라는 거의 위에서 내려다본다(많이 기울이면 위·아래 누를 때 어색해 보임)
+const LEAN = .085;                 // 십자키가 기우는 정도(라디안)
 
 export async function mountPad3d(pad, color) {
   let T;
@@ -29,6 +29,7 @@ export async function mountPad3d(pad, color) {
   const pm = new T.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
   scene.environmentIntensity = .38;
+  scene.environmentRotation.set(Math.PI / 2, 0, 0);   // 방 조명은 y가 위라서 z가 위인 이 장면에 맞게 눕힌다(안 하면 위·아래 기울일 때 밝기가 확 바뀜)
   const sun = new T.DirectionalLight(0xfff4e6, 1.0);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -87,17 +88,18 @@ export async function mountPad3d(pad, color) {
   function build() {
     if (world) { world.traverse(o => { o.geometry?.dispose(); [].concat(o.material || []).forEach(m => { m.map?.dispose(); m.bumpMap?.dispose(); m.dispose(); }); }); scene.remove(world); }
     world = new T.Group(); scene.add(world);
-    const r = pad.getBoundingClientRect(); W = r.width; H = r.height;
+    // 화면이 90° 돌아가 있을 수 있어서 화면 좌표(getBoundingClientRect) 대신 레이아웃 크기·위치를 쓴다
+    W = pad.clientWidth; H = pad.clientHeight;
     renderer.setSize(W, H, false);
     const k = Math.cos(TILT);
     cam.left = -W / 2; cam.right = W / 2; cam.top = H / 2; cam.bottom = -H / 2;
     cam.position.set(0, -2000 * Math.sin(TILT), 2000 * Math.cos(TILT)); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
-    const at = el => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2 - (r.left + W / 2), y: ((r.top + H / 2) - (b.top + b.height / 2)) / k, w: b.width }; };
+    const at = el => ({ x: el.offsetLeft + el.offsetWidth / 2 - W / 2, y: (H / 2 - (el.offsetTop + el.offsetHeight / 2)) / k, w: el.offsetWidth });
 
-    const floor = new T.Mesh(new T.PlaneGeometry(W * 3, H * 4), new T.ShadowMaterial({ opacity: .32 }));
-    floor.receiveShadow = true; world.add(floor);
+    const floor = new T.Mesh(new T.PlaneGeometry(W * 3, H * 4), new T.ShadowMaterial({ opacity: .32, depthWrite: false }));
+    floor.receiveShadow = true; floor.renderOrder = -1; world.add(floor);
     const S = Math.max(W, H);
-    sun.position.set(-.35 * S, .55 * S, 1.2 * S); sun.target.position.set(0, 0, 0);
+    sun.position.set(-.3 * S, .05 * S, 1.3 * S);   // 거의 위에서: 기울여도 면 밝기가 크게 안 바뀌게 sun.target.position.set(0, 0, 0);
     Object.assign(sun.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 1, far: 4 * S });
     sun.shadow.camera.updateProjectionMatrix();
     sun.shadow.bias = -.0006;
@@ -106,7 +108,7 @@ export async function mountPad3d(pad, color) {
     // --- 십자키 자리(둘레 원 없이 십자만)
     const wl = at(pad.querySelector('.well')), R = wl.w / 2;
     // --- 십자키
-    const C = pad.querySelector('.dpad').getBoundingClientRect().width * 1.02, b = C * .035;
+    const C = pad.querySelector('.dpad').offsetWidth * 1.02, b = C * .035;
     const L = C - 2 * b * .8, A = C * .34;
     const ct = capTex(L, (g, n, mode) => {
       const s = n / L, cx = n / 2;
@@ -128,12 +130,12 @@ export async function mountPad3d(pad, color) {
       });
     });
     const crossMesh = new T.Mesh(extrude(plus(L, A - 2 * b * .8, A * .3, A * .1), C * .07, b, 7), [
-      mat({ color: 0xffffff, map: ct.map, bumpMap: ct.bumpMap, bumpScale: 5, roughness: .5, clearcoat: .3 }),
-      mat({ color: shade(0xF0DFC6, 1), roughness: .55, clearcoat: .3 }),
+      mat({ color: 0xffffff, map: ct.map, bumpMap: ct.bumpMap, bumpScale: 5, roughness: .78, clearcoat: 0 }),
+      mat({ color: shade(0xF0DFC6, 1), roughness: .78, clearcoat: 0 }),
     ]);
     crossMesh.castShadow = crossMesh.receiveShadow = true;
     crossMesh.position.z = C * .03;
-    cross = new T.Group(); cross.add(crossMesh); cross.position.set(wl.x, wl.y, 0); world.add(cross);
+    cross = new T.Group(); cross.userData.sink = C * .025; cross.add(crossMesh); cross.position.set(wl.x, wl.y, 0); world.add(cross);
 
     // --- GRAB 자리: 둥근 네모 테두리 + 바닥
     const gw = at(pad.querySelector('.gwell'));
@@ -144,7 +146,7 @@ export async function mountPad3d(pad, color) {
     gfloor.position.set(gw.x, gw.y, .5); gfloor.receiveShadow = true; world.add(gfloor);
 
     // --- GRAB 버튼(자리 색)
-    const B = pad.querySelector('.grab').getBoundingClientRect().width, bb = B * .06, Bs = B - 2 * bb * .8;
+    const B = pad.querySelector('.grab').offsetWidth, bb = B * .06, Bs = B - 2 * bb * .8;
     const col = new T.Color(color);
     const gt = capTex(Bs, (g, n, mode) => {
       const s = n / Bs, cx = n / 2, iw = Bs * .66 * s, ih = Bs * .5 * s;
@@ -184,6 +186,7 @@ export async function mountPad3d(pad, color) {
     if (!moving && !st.dirty) return;
     st.rx += (tx - st.rx) * e; st.ry += (ty - st.ry) * e; st.z += (tz - st.z) * e;
     cross.rotation.set(st.rx, st.ry, 0);
+    cross.position.z = -Math.hypot(st.rx, st.ry) / LEAN * cross.userData.sink;   // 누르면 살짝 내려앉는다
     button.position.z = 2 + st.z;
     st.dirty = false;
     renderer.render(scene, cam);
