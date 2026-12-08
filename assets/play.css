@@ -31,7 +31,7 @@ input.name::placeholder{color:#B4ABA0;font-weight:500}
 
 /* 게임 중 화면(3·2·1~펑)은 늘 가로 배치. 폰이 세로(회전 잠금 포함)면 화면을 통째로 90° 돌려 그린다.
    → 폰을 옆으로 눕히기만 하면 되고, 가로·세로 잠금을 풀 필요가 없다. --W/--H는 돌린 뒤의 가로·세로 */
-#app.play{--W:100vw;--H:100vh;padding:max(12px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
+#app.play{touch-action:none;--W:100vw;--H:100vh;padding:max(12px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
 @media (orientation:portrait){
   #app.play{--W:100vh;--H:100vw;position:fixed;top:0;left:100vw;width:100vh;height:100vw;min-height:0;transform-origin:0 0;transform:rotate(90deg);
     padding:12px max(28px,env(safe-area-inset-bottom)) 12px max(28px,env(safe-area-inset-top))}
