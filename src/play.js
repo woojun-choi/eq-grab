@@ -157,7 +157,7 @@ function draw() {
       <div class="side"><h1>펑! 잡았어요</h1><p>질문 카드가 곧 나와요</p>
       <div class="turn"><span class="rot back">📱</span><b>이제 폰을 세로로 돌려 주세요</b></div></div></div>`;
   } else if (v === 'again') {
-    app.innerHTML = `${top}<div class="mid"><div class="big" style="font-size:64px;color:${seat.color}">아깝다!</div><div class="side"><h1>한 번 더 할 수 있어요</h1><p>이번엔 꼭 잡혀요 · 곧 패드가 나와요</p></div></div>`;
+    app.innerHTML = `${top}<div class="mid" style="flex-direction:column;gap:14px"><div class="big" style="font-size:64px;color:${seat.color}">아깝다!</div><h1>한 번 더 할 수 있어요</h1></div>`;
   } else if (v === 'out') {
     app.innerHTML = `${top}<div class="mid"><div class="big" style="font-size:64px">다음에 또!</div><h1>이번엔 놓쳤어요</h1><p>줄을 다시 서면 또 할 수 있어요</p></div>
       <div class="col"><button class="btn" id="again">다시 줄 서기</button></div><div class="spacer"></div>`;
