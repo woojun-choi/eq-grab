@@ -4,11 +4,15 @@ import { ROOM, phoneId, phoneNet, onConnection } from './net.js';
 import { APP_LINKS, TRIES } from './config.js';
 import qrcode from '../vendor/qrcode.js';
 import { withSubject, DEFAULT_NAME } from './text.js';
+import { sound } from './sound.js';
 
 const id = phoneId();
 const app = document.getElementById('app');
 const band = document.getElementById('appband');
+// 진동(안드로이드) + 작은 소리(아이폰은 진동이 안 돼서 소리로 대신 알려 줌. 무음 모드면 조용함)
 const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
+const ping = (name, p) => { buzz(p); sound.play(name); };
+for (const ev of ['pointerdown', 'touchend']) addEventListener(ev, () => sound.unlock(), { passive: true });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let st = null;                       // 큰 화면이 보낸 판 상태
@@ -78,14 +82,16 @@ function draw() {
   // 진동: 자리 상태가 바뀔 때
   const ss = v + (seat?.state || '');
   if (ss !== lastSeatState) {
-    if (v === 'seated') buzz([40, 60, 40]);
-    if (v === 'pad') buzz(60);
-    if (v === 'again') buzz([60, 60, 60]);
-    if (v === 'card') buzz([30, 40, 140]);
-    if (v === 'gift') buzz([100, 60, 100, 60, 400]);
+    if (v === 'seated') ping('join', [40, 60, 40]);
+    if (v === 'pad') ping('go', 60);
+    if (v === 'pop') ping('catch', [30, 30, 30, 30, 30, 30, 200]);   // 잡았다! 두근두근
+    if (v === 'again') ping('empty', [60, 60, 60]);
+    if (v === 'out') ping('out', 200);
+    if (v === 'card') ping('card', [30, 40, 140]);
+    if (v === 'gift') ping('gift', [100, 60, 100, 60, 400]);
     lastSeatState = ss;
   }
-  if (v === 'count' && st.t !== lastT) { buzz(40); lastT = st.t; }
+  if (v === 'count' && st.t !== lastT) { ping('tick', 40); lastT = st.t; }
 
   // 패드는 누르고 있는 중에 다시 그리면 안 되니 글자만 바꾼다
   const key = v === 'pad' ? `pad${seat.tries}` : `${v}|${st?.t}|${st?.queue?.indexOf(id)}|${seat?.state}|${online}|${st?.phase}`;
@@ -194,7 +200,7 @@ function bindPad() {
   pad.onpointerup = pad.onpointercancel = () => setDir(0, 0);
   grab.onpointerdown = e => {
     e.preventDefault(); grab.classList.add('down');
-    g++; sessionStorage.setItem('eqgrab.g', g); dx = dz = 0; buzz(90); send();
+    g++; sessionStorage.setItem('eqgrab.g', g); dx = dz = 0; ping('grab', 90); send();
   };
   grab.onpointerup = grab.onpointercancel = () => grab.classList.remove('down');
 }

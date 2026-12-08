@@ -18,6 +18,7 @@ export class Claw {
     this.auto = null;        // {x, z} 데모·자리 옮기기용 목표
     this.held = null; this.dropAt = Infinity;
     this.onDone = null;      // ({cap, dropped}) => {}
+    this.onEvent = null;     // 'close' | 'catch' | 'drop' (소리용)
     this.pusher = caps.makePusher(.42);
 
     this.root = new THREE.Group(); scene.add(this.root);
@@ -55,12 +56,27 @@ export class Claw {
   enable() { if (this.state === 'idle') this.state = 'move'; }
   disable() { if (this.state === 'move') this.state = 'idle'; this.input.dx = this.input.dz = 0; }
 
-  // GRAB: missChance 확률로 올라가다 떨어뜨린다
-  grab(missChance = 0) {
+  // GRAB: missChance 확률로 올라가다 떨어뜨린다.
+  // sure면 꼭 잡는다: 내려가며 가까운 캡슐 쪽으로 슬쩍 끌려가고, 떨어뜨리지 않는다.
+  grab(missChance = 0, sure = false) {
     if (this.state !== 'move' && this.state !== 'idle') return false;
-    this.state = 'down'; this.missChance = missChance; this.openTarget = 1; this.auto = null;
+    this.state = 'down'; this.missChance = sure ? 0 : missChance; this.sure = sure; this.openTarget = 1; this.auto = null;
+    this.target = sure ? this.pickTarget() : null;
     this.input.dx = this.input.dz = 0;
     return true;
+  }
+
+  // 꼭 잡기용 목표: 내 칸 안에서, 가깝고 위에 있는 캡슐
+  pickTarget() {
+    let best = null, bestScore = Infinity;
+    for (const c of this.caps.list) {
+      if (c.held) continue;
+      const p = c.body.translation();
+      if (p.x < this.bounds.x0 - .2 || p.x > this.bounds.x1 + .2 || p.z < -D + .7 || p.z > -.7) continue;
+      const score = Math.hypot(p.x - this.x, p.z - this.z) - p.y * .8;
+      if (score < bestScore) { bestScore = score; best = c; }
+    }
+    return best;
   }
 
   // 놓지 않고 꼭대기에 매달고 있던 캡슐을 넘겨줌 (펑 연출에 씀)
@@ -79,15 +95,22 @@ export class Claw {
     this.z = THREE.MathUtils.clamp(this.z + dz * CLAW.speed * dt, -D + .9, -.9);
 
     if (this.state === 'down') {
+      if (this.target) {                                   // 꼭 잡기: 목표 캡슐 바로 위로 천천히 맞춘다
+        const p = this.target.body.translation(), k = 1 - Math.exp(-dt * 4);
+        this.x = THREE.MathUtils.clamp(this.x + (p.x - this.x) * k, this.bounds.x0, this.bounds.x1);
+        this.z = THREE.MathUtils.clamp(this.z + (p.z - this.z) * k, -D + .9, -.9);
+      }
       const floor = Math.max(this.caps.surfaceY(this.x, this.z) + CLAW.tipOffset - CAPSULE.R * 1.1, CLAW.tipOffset + .05);
       this.y -= CLAW.downSpeed * dt;
-      if (this.y <= floor) { this.y = floor; this.state = 'close'; this.timer = .4; this.openTarget = .05; }
+      if (this.y <= floor) { this.y = floor; this.state = 'close'; this.timer = .4; this.openTarget = .05; this.onEvent?.('close'); }
     } else if (this.state === 'close') {
       this.timer -= dt;
       if (this.timer <= 0) {
-        const cap = this.caps.nearest(this.x, this.y - CLAW.tipOffset + CAPSULE.R, this.z, CLAW.reach);
+        let cap = this.caps.nearest(this.x, this.y - CLAW.tipOffset + CAPSULE.R, this.z, CLAW.reach);
+        if (!cap && this.sure) cap = (this.target && !this.target.held && this.target) || this.caps.nearest(this.x, this.y - CLAW.tipOffset + CAPSULE.R, this.z, 4);
+        this.target = null;
         if (cap) {
-          this.held = cap; this.caps.hold(cap); this.openTarget = .12;
+          this.held = cap; this.caps.hold(cap); this.openTarget = .12; this.onEvent?.('catch');
           this.dropAt = Math.random() < this.missChance ? this.y + (CLAW.topY - this.y) * (.35 + Math.random() * .35) : Infinity;
         }
         this.dropped = false;
@@ -95,7 +118,7 @@ export class Claw {
       }
     } else if (this.state === 'up') {
       this.y += CLAW.upSpeed * dt;
-      if (this.held && this.y >= this.dropAt) { this.caps.release(this.held); this.held = null; this.dropped = true; this.openTarget = .45; }
+      if (this.held && this.y >= this.dropAt) { this.caps.release(this.held); this.held = null; this.dropped = true; this.openTarget = .45; this.onEvent?.('drop'); }
       if (this.y >= CLAW.topY) {
         this.y = CLAW.topY; this.state = 'idle';
         if (!this.held) this.openTarget = .55;
