@@ -1,0 +1,273 @@
+<!doctype html>
+<!-- 룩 시안 (PRD v0.6): 가로 TV 1920×1080, 입체 상자 + 캡슐 + 집게 2개.
+     #idle = 대기, #pop = 펑·질문 카드. 실행: 이 폴더에서 npm i → http 서버 → look.html#idle -->
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#F4F0E8}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:'Pretendard Variable',Pretendard,sans-serif;color:#3D3833;letter-spacing:-.025em}
+#gl{position:absolute;inset:0;width:1920px;height:1080px}
+#ui{position:absolute;inset:0;pointer-events:none}
+.frost{background:rgba(255,253,246,.86);backdrop-filter:blur(10px);border:1.5px solid rgba(160,142,125,.28);box-shadow:0 10px 30px rgba(61,56,51,.10)}
+.logo{position:absolute;left:58px;top:44px;display:flex;align-items:center;gap:14px;padding:10px 22px 10px 12px;border-radius:22px}
+.logo b{font-size:30px;font-weight:800;display:block;line-height:1.15}
+.logo i{font-style:normal;font-family:Gaegu,cursive;font-weight:700;font-size:21px;color:#736B63;letter-spacing:0}
+.seats{position:absolute;right:58px;top:52px;display:flex;gap:12px}
+.pill{display:flex;align-items:center;gap:10px;height:52px;box-sizing:border-box;padding:0 20px 0 7px;border-radius:26px;font-size:21px;font-weight:700}
+.pill.off{color:#8F877F}
+.dot{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#fff}
+.join{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);display:flex;align-items:center;gap:26px;padding:16px 34px 16px 16px;border-radius:28px}
+.qr{width:112px;height:112px;box-sizing:border-box;border-radius:16px;background:#fff;display:grid;grid-template-columns:repeat(9,1fr);gap:2px;padding:11px}
+.join h1{margin:0;font-size:38px;font-weight:800;line-height:1.2}
+.join p{margin:6px 0 0;font-size:21px;color:#736B63;font-weight:500}
+.gift{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:5px 14px 5px 10px;border-radius:14px;background:#FFF3CF;font-size:19px;font-weight:700;color:#8A6A1E}
+.tag{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:8px;height:42px;box-sizing:border-box;padding:0 16px 0 5px;border-radius:21px;font-size:20px;font-weight:700;white-space:nowrap}
+.tag .dot{width:32px;height:32px;font-size:17px}
+.sec{position:absolute;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;background:#FFFDF6;border:3px solid}
+.bub{position:absolute;transform:translate(-50%,-100%);padding:6px 20px 8px;border-radius:18px;background:#FFFDF6;border:2px solid #3D3833;font-family:Gaegu,cursive;font-weight:700;font-size:34px;white-space:nowrap;letter-spacing:0}
+.tries{display:inline-flex;gap:6px;margin-left:10px;vertical-align:middle}
+.tries span{width:14px;height:14px;border-radius:50%;border:2px solid #3D3833;display:inline-block}
+.card{position:absolute;width:880px;box-sizing:border-box;padding:46px 64px 42px;border-radius:30px;background:#FFFDF6;box-shadow:0 30px 70px rgba(61,56,51,.22),0 0 0 1.5px rgba(160,142,125,.3);text-align:center}
+.tape{position:absolute;top:-20px;width:150px;height:40px;opacity:.85;background:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 8px,transparent 8px 16px)}
+.card .who{display:inline-flex;align-items:center;gap:8px;padding:6px 16px 6px 8px;border-radius:18px;background:#F6F2EA;font-size:21px;font-weight:700}
+.card .q{margin:22px 0 0;font-size:62px;font-weight:800;line-height:1.28;letter-spacing:-.035em;word-break:keep-all}
+.card .s{margin-top:20px;font-family:Gaegu,cursive;font-weight:700;font-size:34px;color:#736B63;letter-spacing:0}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<div id="root"><canvas id="gl" width="1920" height="1080"></canvas><div id="ui"></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const MODE = location.hash.slice(1) || 'idle';
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647, (seed - 1) / 2147483646);
+
+// 앱 키트 색을 화면용으로 한 단계 맑게 (PRD 6-2)
+const CAP = ['#FF9B73', '#FFD34A', '#6EC3F2', '#8CD46A'];
+const CREAM = '#FFFDF6', LINE = '#A08E7D', INK = '#3D3833';
+const SEAT = ['#F2645A', '#3F8EF0'];
+const NAMES = ['지민이네', '하준이네'];
+
+// ---------- 렌더러 · 카메라
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(1920, 1080, false);
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#F4F0E8');
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+// 상자: 안쪽 너비 16, 높이 8.4, 깊이 7. 앞 테두리는 z=0.5
+const W = 16, H = 8.4, D = 7, FR = 0.6;
+const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.1, 100);
+const dist = (W / 2 + FR) / Math.tan(Math.atan(Math.tan(THREE.MathUtils.degToRad(17)) * 16 / 9));
+camera.position.set(0, H / 2, 0.5 + dist * 0.985);
+camera.lookAt(0, H / 2, 0);
+
+// ---------- 텍스처
+function paperTex(base, amt = 10) {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0, 0, 512, 512);
+  const img = g.getImageData(0, 0, 512, 512);
+  for (let i = 0; i < img.data.length; i += 4) { const n = (rnd() - .5) * amt; img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n; }
+  g.putImageData(img, 0, 0);
+  g.globalAlpha = .05; g.strokeStyle = '#8a7a66';
+  for (let i = 0; i < 260; i++) { g.lineWidth = rnd() * 1.4; g.beginPath(); const x = rnd() * 512, y = rnd() * 512, a = rnd() * 6.28, l = 6 + rnd() * 26; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function capTex(kind, color) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
+  if (kind === 'half') {            // 앱 캡슐: 위 크림, 아래 색, 가운데 이음매
+    g.fillStyle = CREAM; g.fillRect(0, 0, 512, 128); g.fillStyle = color; g.fillRect(0, 128, 512, 128);
+    g.fillStyle = 'rgba(160,142,125,.9)'; g.fillRect(0, 124, 512, 8);
+  } else if (kind === 'slice') {    // 비치볼처럼 세로 조각
+    for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? CREAM : color; g.fillRect(i * 64, 0, 64, 256); }
+  } else if (kind === 'band') {     // 가로 줄
+    g.fillStyle = color; g.fillRect(0, 0, 512, 256); g.fillStyle = CREAM;
+    for (let i = 1; i < 8; i += 2) g.fillRect(0, i * 32, 512, 14);
+  } else if (kind === 'dot') {      // 물방울
+    g.fillStyle = color; g.fillRect(0, 0, 512, 256); g.fillStyle = CREAM;
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 12; x++) { g.beginPath(); g.ellipse(x * 44 + (y % 2) * 22 + 10, y * 32 + 16, 9 / Math.max(.35, Math.sin((y * 32 + 16) / 256 * Math.PI)), 9, 0, 0, 6.28); g.fill(); }
+  } else { g.fillStyle = color; g.fillRect(0, 0, 512, 256); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
+// ---------- 빛
+scene.add(new THREE.HemisphereLight('#FFFBF2', '#E9DFCF', 1.1));
+const key = new THREE.SpotLight('#FFF8EC', 380, 40, 0.75, 0.7, 1.6);
+key.position.set(0, H + 5.5, 1.5); key.target.position.set(0, 0.5, -D / 2);
+key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.radius = 6;
+scene.add(key, key.target);
+const fill = new THREE.DirectionalLight('#FFFFFF', 0.6); fill.position.set(-4, 6, 12); scene.add(fill);
+
+// ---------- 상자 (안쪽 벽·바닥·천장 + 앞 테두리)
+const wallMat = new THREE.MeshStandardMaterial({ map: paperTex('#F6F1E8', 12), roughness: .95 });
+const sideMat = new THREE.MeshStandardMaterial({ map: paperTex('#EFE8DC', 12), roughness: .95 });
+const floorMat = new THREE.MeshStandardMaterial({ map: paperTex('#E9E1D3', 10), roughness: .9 });
+const plane = (w, h, mat, pos, rot) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(...pos); m.rotation.set(...rot); m.receiveShadow = true; scene.add(m); return m; };
+plane(W, H, wallMat, [0, H / 2, -D], [0, 0, 0]);
+plane(D, H, sideMat, [-W / 2, H / 2, -D / 2], [0, Math.PI / 2, 0]);
+plane(D, H, sideMat, [W / 2, H / 2, -D / 2], [0, -Math.PI / 2, 0]);
+plane(W, D, floorMat, [0, 0, -D / 2], [-Math.PI / 2, 0, 0]);
+plane(W, D, sideMat, [0, H, -D / 2], [Math.PI / 2, 0, 0]);
+// 천장 조명 판 (영상의 위쪽 빛)
+const lamp = new THREE.Mesh(new THREE.PlaneGeometry(W * .7, 1.1), new THREE.MeshBasicMaterial({ color: '#FFFDF8' }));
+lamp.position.set(0, H - 0.01, -D * .45); lamp.rotation.x = Math.PI / 2; scene.add(lamp);
+// 모서리 둥근 홈 느낌: 벽과 바닥 사이 얇은 띠
+const trim = (w, pos, rot) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, w, 12), new THREE.MeshStandardMaterial({ color: '#E3D9C9', roughness: .8 })); m.position.set(...pos); m.rotation.set(...rot); scene.add(m); };
+trim(W, [0, .02, -D + .02], [0, 0, Math.PI / 2]);
+// 앞 테두리
+{
+  const rr = (s, x, y, w, h, r) => { s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); };
+  const s = new THREE.Shape(); rr(s, -W / 2 - FR, -FR, W + FR * 2, H + FR * 2, .5);
+  const hole = new THREE.Path(); rr(hole, -W / 2, 0, W, H, .25); s.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(s, { depth: .5, bevelEnabled: true, bevelThickness: .08, bevelSize: .08, bevelSegments: 4, curveSegments: 16 });
+  const m = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: '#FBF7EF', roughness: .45, clearcoat: .4 }));
+  m.castShadow = true; m.receiveShadow = true; scene.add(m);
+}
+
+// ---------- 캡슐 더미 (차례로 떨어뜨려 쌓기)
+const R = 0.6, KINDS = ['half', 'half', 'slice', 'band', 'dot', 'solid'];
+const sphere = new THREE.SphereGeometry(R, 48, 32);
+const mats = {};
+const capMat = (kind, color) => mats[kind + color] ??= new THREE.MeshPhysicalMaterial({ map: capTex(kind, color), roughness: .32, clearcoat: 1, clearcoatRoughness: .12 });
+const balls = [];
+function restY(x, z) {
+  let y = R;
+  for (const b of balls) { const d2 = (b.x - x) ** 2 + (b.z - z) ** 2; if (d2 < 4 * R * R) y = Math.max(y, b.y + Math.sqrt(4 * R * R - d2)); }
+  return y;
+}
+const N = MODE === 'idle' ? 175 : 165;
+for (let i = 0; i < N; i++) {
+  // 가운데가 조금 더 높게: 가장자리 쪽 위치를 덜 고름
+  let x = (rnd() - .5) * (W - 2 * R), z = -R - rnd() * (D - 2 * R);
+  if (Math.abs(x) > W * .38 && rnd() < .35) x *= .8;
+  let y = restY(x, z);
+  for (let k = 0; k < 10; k++) {       // 옆으로 굴러 내려가기
+    let best = null;
+    for (let t = 0; t < 8; t++) {
+      const a = t / 8 * 6.283, nx = THREE.MathUtils.clamp(x + Math.cos(a) * .35, -W / 2 + R, W / 2 - R), nz = THREE.MathUtils.clamp(z + Math.sin(a) * .35, -D + R, -R);
+      const ny = restY(nx, nz); if (ny < y - .02 && (!best || ny < best[2])) best = [nx, nz, ny];
+    }
+    if (!best) break; [x, z, y] = best;
+  }
+  balls.push({ x, y, z });
+}
+const capsuleMesh = (kind, color) => { const m = new THREE.Mesh(sphere, capMat(kind, color)); m.castShadow = m.receiveShadow = true; return m; };
+for (const b of balls) {
+  const m = capsuleMesh(KINDS[Math.floor(rnd() * KINDS.length)], CAP[Math.floor(rnd() * CAP.length)]);
+  m.position.set(b.x, b.y, b.z); m.rotation.set(rnd() * 6.28, rnd() * 6.28, rnd() * 6.28); scene.add(m);
+}
+const pileTop = (x, z) => restY(x, z) + R;
+
+// ---------- 집게 레일 · 집게
+const metal = new THREE.MeshPhysicalMaterial({ color: '#E9E4DB', metalness: .55, roughness: .28, clearcoat: .6 });
+const rail = new THREE.Mesh(new THREE.BoxGeometry(W, .16, .3), new THREE.MeshStandardMaterial({ color: '#E2D8C8', roughness: .6 }));
+rail.position.set(0, H - .45, -D / 2); rail.castShadow = true; scene.add(rail);
+
+function claw(x, y, z, color, open = .5) {
+  const g = new THREE.Group();
+  const car = new THREE.Mesh(new THREE.BoxGeometry(.7, .28, .5), metal); car.position.set(0, H - .45 - y, 0); g.add(car);
+  const cableLen = H - .6 - y;
+  const cable = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, cableLen, 8), new THREE.MeshStandardMaterial({ color: '#B9AFA2' }));
+  cable.position.y = cableLen / 2 + .25; g.add(cable);
+  const seatMat = new THREE.MeshPhysicalMaterial({ color, roughness: .3, clearcoat: 1 });
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(.36, .42, .42, 32), seatMat); hub.position.y = .12; g.add(hub);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(.36, 32, 16, 0, 6.283, 0, Math.PI / 2), seatMat); cap.position.y = .33; g.add(cap);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.4, .05, 12, 40), metal); ring.rotation.x = Math.PI / 2; ring.position.y = -.1; g.add(ring);
+  for (let i = 0; i < 3; i++) {
+    const s = 1 + open * .6;
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(.3, -.1, 0), new THREE.Vector3(.48 * s, -.45, 0), new THREE.Vector3(.5 * s, -.85, 0), new THREE.Vector3(.3 * s, -1.12, 0)]);
+    const prong = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, .065, 10), metal);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(.085, 16, 12), metal); tip.position.set(.3 * s, -1.12, 0);
+    const arm = new THREE.Group(); arm.add(prong, tip); arm.rotation.y = i * Math.PI * 2 / 3 + .4; g.add(arm);
+  }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  g.position.set(x, y, z); scene.add(g); return g;
+}
+// 바닥 조준 고리
+function aim(x, z, color) {
+  const y = pileTop(x, z) + .02;
+  const m = new THREE.Mesh(new THREE.TorusGeometry(.55, .05, 10, 48), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .85 }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); scene.add(m);
+}
+
+// ---------- 장면별
+const ui = document.getElementById('ui');
+const toScreen = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2 * 1920, (1 - v.y) / 2 * 1080]; };
+const logo = `<svg width="46" height="46" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="12" fill="#FFF1EC"/><path d="M10 22 24 10l14 12v14a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#F2645A"/><path d="M24 33s-6-3.6-6-7.6a3.3 3.3 0 0 1 6-1.9 3.3 3.3 0 0 1 6 1.9c0 4-6 7.6-6 7.6z" fill="#FFFDF6"/></svg>`;
+const qr = () => { const f = (r, c) => (r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3); let s = ''; for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) s += `<div style="border-radius:1.5px;background:${f(r, c) || rnd() < .45 ? INK : 'transparent'}"></div>`; return s; };
+const seatPills = names => `<div class="seats">${[0, 1].map(i => names[i]
+  ? `<div class="pill frost"><div class="dot" style="background:${SEAT[i]}">${i + 1}</div>${names[i]}</div>`
+  : `<div class="pill frost off"><div class="dot" style="background:#EFEAE1;color:#8F877F">${i + 1}</div>빈자리</div>`).join('')}</div>`;
+let html = `<div class="logo frost">${logo}<div><b>오늘의 질문 뽑기</b><i>가족에게 물어볼 질문 하나</i></div></div>`;
+
+if (MODE === 'idle') {
+  // 데모 집게 하나가 캡슐을 물고 올라가는 중
+  const cx = 2.6, cz = -3.4, cy = 5.2;
+  claw(cx, cy, cz, '#CFC6B8', .15);
+  const held = capsuleMesh('half', CAP[2]); held.position.set(cx, cy - .95, cz); held.rotation.set(.3, 0, .2); scene.add(held);
+  // 위에서 떨어지는 캡슐 몇 개 (대기 중 와르르)
+  [[-5.5, 6.6, -2.5, 0], [-3.8, 7.4, -4.6, 1], [-6.6, 5.4, -4, 3], [-4.6, 4.6, -1.8, 2]].forEach(([x, y, z, c], i) => {
+    const m = capsuleMesh(KINDS[i + 1], CAP[c]); m.position.set(x, y, z); m.rotation.set(i, i * 2, 0); scene.add(m); });
+  html += seatPills([]);
+  html += `<div class="join frost"><div class="qr">${qr()}</div><div><h1>QR을 찍고 오늘의 질문을 뽑아 보세요</h1>
+    <p>내 폰이 게임 패드가 돼요 · 2명까지 같이 · 기회는 두 번</p>
+    <div class="gift">🎁 오늘 어딘가에 기프티콘 하나가 숨어 있어요</div></div></div>`;
+} else {
+  // 1번: 잡아서 펑 / 2번: 놓쳐서 한 번 더
+  const c1 = [-3.4, 6.9, -3.2], c2 = [4.6, 5.9, -3.6];
+  claw(...c1, SEAT[0], .75);
+  claw(...c2, SEAT[1], .7);
+  aim(c2[0], c2[2], SEAT[1]);
+  // 열린 캡슐 (크게, 위아래로 벌어짐)
+  const big = new THREE.Group();
+  const halfGeo = (top) => new THREE.SphereGeometry(R, 48, 24, 0, 6.283, top ? 0 : Math.PI / 2, Math.PI / 2);
+  const topM = new THREE.Mesh(halfGeo(true), new THREE.MeshPhysicalMaterial({ color: CREAM, roughness: .3, clearcoat: 1, side: THREE.DoubleSide }));
+  const botM = new THREE.Mesh(halfGeo(false), new THREE.MeshPhysicalMaterial({ color: CAP[1], roughness: .3, clearcoat: 1, side: THREE.DoubleSide }));
+  topM.position.set(-.25, .55, 0); topM.rotation.z = .55; botM.position.set(.1, -.3, 0); botM.rotation.z = -.25;
+  big.add(topM, botM); big.scale.setScalar(1.7); big.position.set(c1[0] + .3, c1[1] - 1.45, c1[2] + 1.6); scene.add(big);
+  const glow = new THREE.PointLight('#FFE3A0', 18, 6, 1.5); glow.position.copy(big.position).add(new THREE.Vector3(0, .2, 1)); scene.add(glow);
+  // 꽃가루
+  const conf = new THREE.PlaneGeometry(.16, .26);
+  for (let i = 0; i < 140; i++) {
+    const m = new THREE.Mesh(conf, new THREE.MeshStandardMaterial({ color: [...CAP, CREAM, CREAM][i % 6], side: THREE.DoubleSide, roughness: .6 }));
+    const a = rnd() * 6.283, r = 1 + rnd() * 3.6;
+    m.position.set(big.position.x + Math.cos(a) * r * 1.3, big.position.y + Math.sin(a) * r * .75 - .3, big.position.z + (rnd() - .3) * 2);
+    m.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6); scene.add(m);
+  }
+  // 2번이 놓친 캡슐: 집게 아래로 떨어지는 중
+  const drop = capsuleMesh('dot', CAP[0]); drop.position.set(c2[0] + .35, c2[1] - 2.05, c2[2] + .6); scene.add(drop);
+  html += seatPills(NAMES);
+  html += `<div class="join frost" style="padding:10px 24px 10px 10px;gap:16px;bottom:34px"><div class="qr" style="width:76px;height:76px;padding:8px">${qr()}</div><div><h1 style="font-size:26px">QR을 찍고 다음 판에 들어와요</h1><p style="font-size:17px;margin-top:2px">줄 2명 · 금방 차례가 와요</p></div></div>`;
+}
+
+renderer.render(scene, camera);
+
+// 화면에 붙는 글자 (3D 위치를 화면 좌표로)
+if (MODE === 'idle') {
+  const [x, y] = toScreen(2.6, 5.2 + .9, -3.4);
+  html += `<div class="bub" style="left:${x}px;top:${y - 8}px;font-size:28px">데모로 하나 집어 볼게!</div>`;
+} else {
+  const p1 = toScreen(-3.4, 6.9 + .6, -3.2), p2 = toScreen(4.6, 5.9 + .6, -3.6), s2 = toScreen(4.6 + 1.1, 5.9 + .1, -3.6);
+  html += `<div class="tag frost" style="left:${p1[0]}px;top:${p1[1]}px"><div class="dot" style="background:${SEAT[0]}">1</div>${NAMES[0]}</div>`;
+  html += `<div class="tag frost" style="left:${p2[0]}px;top:${p2[1]}px"><div class="dot" style="background:${SEAT[1]}">2</div>${NAMES[1]}</div>`;
+  html += `<div class="bub" style="left:${p2[0]}px;top:${p2[1] - 52}px">아깝다! 한 번 더<span class="tries"><span style="background:#3D3833"></span><span></span></span></div>`;
+  html += `<div class="sec" style="left:${s2[0] + 14}px;top:${s2[1]}px;border-color:${SEAT[1]};color:${SEAT[1]}">15</div>`;
+  html += `<div class="card" style="left:270px;top:500px">
+    <div class="tape" style="left:56px;background-color:#FFD34A;transform:rotate(-6deg)"></div>
+    <div class="tape" style="right:56px;background-color:#FF9B73;transform:rotate(5deg)"></div>
+    <div class="who"><div class="dot" style="width:30px;height:30px;font-size:16px;background:${SEAT[0]}">1</div>${NAMES[0]}가 뽑은 질문</div>
+    <div class="q">들은 말 중에 오래 기억에 남은<br>다정한 말은?</div>
+    <div class="s">오늘 저녁, 가족에게 물어보세요</div></div>`;
+}
+ui.innerHTML = html;
+document.fonts.ready.then(() => { document.title = 'ready'; });
+</script>
+</body></html>
