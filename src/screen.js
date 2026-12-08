@@ -44,7 +44,7 @@ fitUI(); addEventListener('resize', fitUI);
 const params = new URLSearchParams(location.search);
 const playBase = params.get('play') || new URL('play.html', location.href).href.split('?')[0];
 const playURL = `${playBase}?room=${ROOM}`;
-{ const q = qrcode(0, 'M'); q.addData(playURL); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
+{ const q = qrcode(0, 'M'); q.addData(playURL); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); }
 
 // ---------- 상태
 // 자리마다 따로 돈다: 들어오면 바로 3·2·1 → 조작(기회 최대 2번) → 카드 → 자리 비움 → 줄 선 다음 사람.

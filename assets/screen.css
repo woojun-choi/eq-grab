@@ -13,15 +13,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F4F0E8}
 .pill.pop{animation:pop .45s}
 .dot{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#fff;flex:none}
 .join{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);display:flex;align-items:center;gap:26px;padding:16px 34px 16px 16px;border-radius:28px;transition:all .4s}
-.join .qr{width:112px;height:112px;box-sizing:border-box;border-radius:16px;background:#fff;padding:10px;transition:all .4s;flex:none}
-.join .qr svg{display:block;width:100%;height:100%}
+.join .qr{width:112px;height:112px;box-sizing:border-box;border-radius:16px;background:#fff;padding:0;transition:all .4s;flex:none}   /* 둘레 흰 여백(QR 규격 4칸)은 QR 그림 안에 */
+.join .qr svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
 .join .qr svg rect:first-child{fill:#fff}
-.join .qr svg path{fill:#3D3833}
+.join .qr svg path{fill:#000}
 .join h1{margin:0;font-size:38px;font-weight:800;line-height:1.2;white-space:nowrap}
 .join p{margin:6px 0 0;font-size:21px;color:#736B63;font-weight:500}
 .join .gift{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:5px 14px 5px 10px;border-radius:14px;background:#FFF3CF;font-size:19px;font-weight:700;color:#8A6A1E}
 .join.small{bottom:34px;gap:16px;padding:10px 24px 10px 10px}
-.join.small .qr{width:76px;height:76px;padding:8px}
+.join.small .qr{width:76px;height:76px}
 .join.small h1{font-size:26px}
 .join.small p{font-size:17px;margin-top:2px}
 .join.small .gift{display:none}
