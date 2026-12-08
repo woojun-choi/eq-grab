@@ -8,6 +8,16 @@ import { preload3d, mountPad3d } from './pad3d.js';
 
 const id = phoneId();
 const app = document.getElementById('app');
+// 확대 막기: 십자키·GRAB을 빨리 연달아 누르면 아이폰이 '두 번 탭 확대'로 알아듣는다.
+// 손가락 두 개로 벌리는 확대(gesture)와 짧은 간격의 두 번째 탭을 막는다. (버튼은 pointerdown으로 받아서 영향 없음)
+document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - lastTouchEnd < 350 && !e.target.closest('input,a')) e.preventDefault();
+  lastTouchEnd = now;
+}, { passive: false });
 const band = document.getElementById('appband');
 // 진동: 안드로이드는 vibrate. 아이폰은 웹 진동이 막혀 있어서, iOS 18 사파리의
 // "스위치 체크박스를 누르면 톡 진동" 동작을 빌린다. 손가락으로 누르는 순간에만 울린다(GRAB·십자키·참여).
@@ -222,6 +232,8 @@ const crossSVG = (() => {
 })();
 function bindPad() {
   const pad = document.getElementById('dpad'), cross = pad.firstElementChild, grab = document.getElementById('grab');
+  // 패드 칸 안에서는 브라우저 동작(확대·스크롤)을 전부 끈다. 누르기는 pointer 이벤트로 이미 받았다.
+  pad.closest('.pad').addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   const setDir = (nx, nz) => {
     if (nx === dx && nz === dz) return;
     dx = nx; dz = nz; buzz(12); send(); pad3d?.dir(dx, dz);
