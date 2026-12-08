@@ -176,11 +176,12 @@ function draw() {
     showBand();
   } else if (v === 'card') {
     const r = mine.result;
-    const ch = r.choices ? `<div class="ch"><span>${esc(r.choices[0])}</span><em>vs</em><span>${esc(r.choices[1] ?? '')}</span></div>` : '';
+    const ch = r.choices ? `<div class="ch"><span>${esc(r.choices[0])}</span><em>vs</em><span>${esc(r.choices[1] ?? '')}</span></div>`
+      : HOW[r.type] ? `<div class="how ${r.type}">${HOW[r.type]}</div>` : '';
     app.innerHTML = `${top}<div class="mid stage">
       <div class="slot"><div class="card paper"><div class="tape" style="left:22px;background-color:#FFD34A;transform:rotate(-7deg)"></div><div class="tape" style="right:22px;background-color:#FF9B73;transform:rotate(6deg)"></div>
         <span class="who"><i style="background:${mine.color}">${mine.n}</i>${esc(withSubject(mine.name))} 뽑은 질문</span>
-        <div class="q">${esc(r.text)}</div>${ch}
+        <div class="q">${esc(r.text)}</div>${r.note ? `<div class="note">${esc(r.note)}</div>` : ''}${ch}
         <div class="s">오늘 저녁, 가족에게 물어보세요</div></div></div></div>
       <div class="col acts"><button class="btn" id="share">${icon.share}가족 단톡방에 공유하기</button>
         <button class="btn sub" id="save">${icon.save}이미지 저장</button></div><div class="spacer"></div>${turnBack}`;
@@ -201,6 +202,9 @@ function draw() {
   }
 }
 
+// 답하는 방식 표시(사진·목소리 질문)
+const HOW = { photo: '📷 사진으로 답해요', voice: '🎙️ 목소리로 답해요' };
+const HOW_COL = { photo: ['#FFF1C7', '#9A6A00'], voice: ['#FFE3DE', '#D9443F'] };
 const icon = {
   share: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg>',
   save: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M4 19.5h16"/></svg>',
@@ -290,7 +294,7 @@ function wrap(ctx, text, maxW) {
 }
 async function cardBlob(r, m) {
   // 글꼴 파일이 글자 조각으로 나뉘어 있어서, 카드에 쓸 글자를 미리 불러 둔다.
-  const all = `오늘의 질문 0123456789. ${withSubject(m.name)} 뽑은 질문 ${r.text} ${(r.choices || []).join(' vs ')} 응답하라 매일 가족에게 질문 하나, 다 같이 답하면 열려요`;
+  const all = `오늘의 질문 0123456789. ${withSubject(m.name)} 뽑은 질문 ${r.text} ${(r.choices || []).join(' vs ')} ${HOW[r.type] || ''} ${r.note || ''} 응답하라 매일 가족에게 질문 하나, 다 같이 답하면 열려요`;
   await Promise.all([
     document.fonts.load(`800 76px 'Pretendard Variable'`, all),
     document.fonts.load(`700 46px Gaegu`, '오늘 저녁, 가족에게 물어보세요'),
@@ -316,7 +320,7 @@ async function cardBlob(r, m) {
   let lines = wrap(x, r.text, W - 180 - 160);
   if (lines.length > 3) { qs = 62; x.font = `800 ${qs}px ${F}`; lines = wrap(x, r.text, W - 180 - 140); }
   lines = lines.slice(0, 5);
-  const lh = qs * 1.32, cx0 = 90, cw = W - 180, chh = 400 + lines.length * lh + (r.choices ? 130 : 0);
+  const lh = qs * 1.32, cx0 = 90, cw = W - 180, nh = r.note ? 70 : 0, chh = 400 + lines.length * lh + nh + (r.choices || HOW[r.type] ? 130 : 0);
   const cy0 = 170 + Math.max(30, (1050 - 170 - chh) / 2);
   x.save(); x.translate(W / 2, cy0 + chh / 2); x.rotate(-.018); x.translate(-W / 2, -(cy0 + chh / 2));
   x.save(); x.shadowColor = 'rgba(61,56,51,.16)'; x.shadowBlur = 60; x.shadowOffsetY = 28;
@@ -337,13 +341,19 @@ async function cardBlob(r, m) {
   x.textAlign = 'center'; x.font = `800 ${qs}px ${F}`; x.fillStyle = '#3D3833';
   const y0 = cy0 + 200 + lh / 2;
   lines.forEach((l, i) => x.fillText(l, W / 2, y0 + i * lh));
+  if (r.note) { x.font = `700 38px ${F}`; x.fillStyle = '#8F877F'; x.fillText(r.note, W / 2, y0 + lines.length * lh + 6); }
   if (r.choices) {
     x.font = `800 40px ${F}`;
-    const [a, b] = r.choices, aw = x.measureText(a).width + 64, bw = x.measureText(b ?? '').width + 64, gap = 90, cy = y0 + lines.length * lh + 30;
+    const [a, b] = r.choices, aw = x.measureText(a).width + 64, bw = x.measureText(b ?? '').width + 64, gap = 90, cy = y0 + lines.length * lh + nh + 30;
     const ax = W / 2 - gap / 2 - aw, bx = W / 2 + gap / 2;
     [[a, ax, aw], [b, bx, bw]].forEach(([t, px, pw]) => { x.fillStyle = '#E5DCCD'; x.beginPath(); x.roundRect(px, cy - 36, pw, 80, 24); x.fill();
       x.fillStyle = '#F3EEE5'; x.beginPath(); x.roundRect(px, cy - 40, pw, 76, 24); x.fill(); x.fillStyle = '#3D3833'; x.fillText(t ?? '', px + pw / 2, cy - 1); });
     x.font = `800 28px ${F}`; x.fillStyle = '#B4ABA0'; x.fillText('vs', W / 2, cy);
+  } else if (HOW[r.type]) {
+    const [bg, fg] = HOW_COL[r.type], t = HOW[r.type], cy = y0 + lines.length * lh + nh + 30;
+    x.font = `800 40px ${F}`; const pw = x.measureText(t).width + 72;
+    x.fillStyle = bg; x.beginPath(); x.roundRect(W / 2 - pw / 2, cy - 40, pw, 80, 40); x.fill();
+    x.fillStyle = fg; x.fillText(t, W / 2, cy);
   }
   // 점선 + 손글씨
   x.setLineDash([12, 12]); x.strokeStyle = '#E5DCCD'; x.lineWidth = 3; x.beginPath(); x.moveTo(cx0 + 80, cy0 + chh - 130); x.lineTo(cx0 + cw - 80, cy0 + chh - 130); x.stroke(); x.setLineDash([]);
