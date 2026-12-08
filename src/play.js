@@ -169,7 +169,7 @@ function draw() {
         <span class="who"><i style="background:${mine.color}">${mine.n}</i>${esc(withSubject(mine.name))} 뽑은 질문</span>
         <div class="q">${esc(r.text)}</div>${ch}
         <div class="s">오늘 저녁, 가족에게 물어보세요</div></div></div></div>
-      <div class="col acts"><button class="btn" id="share">${icon.share}가족 단톡방에 이미지로 보내기</button>
+      <div class="col acts"><button class="btn" id="share">${icon.share}가족 단톡방에 공유하기</button>
         <button class="btn sub" id="save">${icon.save}이미지 저장</button></div><div class="spacer"></div>${turnBack}`;
     document.getElementById('share').onclick = () => shareCard(r, mine);
     document.getElementById('save').onclick = () => saveCard(r, mine);

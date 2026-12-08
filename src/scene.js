@@ -34,11 +34,13 @@ export function createStage(canvas, { quality = 'high' } = {}) {
 
   const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.1, 100);
 
-  // 화면 비율이 달라도 상자가 가로를 꽉 채우게 카메라 거리를 맞춘다
+  // 화면은 늘 16:9로 그린다. 창 비율이 다르면(노트북 창·다른 모니터) 가운데에 맞추고 남는 곳은 바탕색.
+  // 글자 층(#ui)도 같은 16:9 상자에 맞춰 늘리니, 3D와 글자가 어떤 창에서도 어긋나지 않는다.
   function resize() {
-    const w = innerWidth, h = innerHeight;
+    const k = Math.min(innerWidth / 1920, innerHeight / 1080), w = Math.round(1920 * k), h = Math.round(1080 * k);
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+    Object.assign(renderer.domElement.style, { width: w + 'px', height: h + 'px', left: (innerWidth - w) / 2 + 'px', top: (innerHeight - h) / 2 + 'px' });
+    camera.aspect = 16 / 9;
     const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const distW = (W / 2 + FR) / (halfH * camera.aspect);
     const distH = (H / 2 + FR) / halfH;
