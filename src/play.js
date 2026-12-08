@@ -230,6 +230,12 @@ function wrap(ctx, text, maxW) {
   return lines;
 }
 async function cardBlob(r, m) {
+  // 글꼴 파일이 글자 조각으로 나뉘어 있어서, 카드에 쓸 글자를 미리 불러 둔다.
+  const all = `오늘의 질문 ${withSubject(m.name)} 뽑은 질문 ${r.text} ${(r.choices || []).join(' vs ')} 응답하라 앱에서 이어 가요`;
+  await Promise.all([
+    document.fonts.load(`800 76px 'Pretendard Variable'`, all),
+    document.fonts.load(`700 46px Gaegu`, '오늘 저녁, 가족에게 물어보세요'),
+  ]).catch(() => {});
   await document.fonts.ready;
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
