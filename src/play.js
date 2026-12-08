@@ -343,9 +343,9 @@ async function cardBlob(r, m) {
   // 앱 아이콘(QR 대신): 큼직하게 + 이름 + 한 줄 소개
   const ic = 150, ix = 125, iy = by + 25;
   x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 16; x.shadowOffsetY = 6; x.drawImage(img, ix, iy, ic, ic); x.restore();
-  x.textAlign = 'left'; x.fillStyle = '#FFFDF6'; x.font = `800 48px ${F}`; x.fillText('응답하라', ix + ic + 44, by + 78);
+  x.textAlign = 'left'; x.fillStyle = '#FFFDF6'; x.font = `800 48px ${F}`; x.fillText('응답하라', ix + ic + 44, by + 58);   // 글 묶음 가운데를 아이콘 가운데(by+100)에 맞춤
   x.font = `600 30px ${F}`; x.fillStyle = '#D9D2C6';
-  x.fillText('매일 가족에게 질문 하나,', ix + ic + 44, by + 128); x.fillText('다 같이 답하면 열려요', ix + ic + 44, by + 166);
+  x.fillText('매일 가족에게 질문 하나,', ix + ic + 44, by + 114); x.fillText('다 같이 답하면 열려요', ix + ic + 44, by + 152);
   return new Promise(res => c.toBlob(res, 'image/png'));
 }
 // 단톡방으로: 질문 그림 + 응답하라 설치 링크(기기에 맞는 스토어로 보내 주는 주소). 질문 글은 그림에 있으니 따로 안 보낸다.
