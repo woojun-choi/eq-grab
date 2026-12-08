@@ -12,7 +12,7 @@
 - 메시지는 영어 한 줄, `영역: 무엇을 했는지` 꼴. 예: `PRD v0.5: lock game rules`, `Wireframes: fewer, bigger capsules`, `Handoff: …`.
   - 영역 예: `PRD`, `Wireframes`, `Handoff`, `App`, `Questions`, `Docs`.
 - 한 커밋에는 한 가지 일만. 필요하면 빈 줄 뒤에 본문으로 이유를 적는다.
-- 비밀 키는 커밋하지 않는다. Supabase는 URL과 anon 키만 코드에 둔다(service_role 금지).
+- 비밀 키는 커밋하지 않는다. Firebase 웹 설정 값(apiKey 등)은 공개용이라 코드에 둬도 된다. 서비스 계정 키는 절대 넣지 않는다.
 - 작업은 브랜치에서 하고, main에는 PR로 합친다. 푸시는 사용자가 요청할 때만.
 - PR은 Claude가 알아서 main에 합쳐도 된다(사용자 승인, 2026-12-07). 합치는 방식은 merge commit(커밋 기록 유지). 합친 뒤 사용자에게 알린다.
 - 세션을 마칠 때 `HANDOFF.md` 맨 위에 기록을 남기고 `Handoff: …` 커밋으로 올린다.

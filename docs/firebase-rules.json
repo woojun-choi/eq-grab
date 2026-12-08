@@ -1,0 +1,24 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "grab": {
+      "$room": {
+        ".read": true,
+        "state": { ".write": true },
+        "joins": {
+          "$id": {
+            ".write": true,
+            ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 8"
+          }
+        },
+        "input": {
+          "$id": {
+            ".write": true,
+            ".validate": "newData.hasChildren(['dx','dz'])"
+          }
+        }
+      }
+    }
+  }
+}
