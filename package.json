@@ -6,7 +6,10 @@
     "serve": "python -m http.server 8123"
   },
   "devDependencies": {
-    "three": "0.170.0",
-    "@dimforge/rapier3d-compat": "0.14.0"
+    "@dimforge/rapier3d-compat": "0.14.0",
+    "esbuild": "^0.28.2",
+    "firebase": "^11.10.0",
+    "qrcode-generator": "^2.0.4",
+    "three": "0.170.0"
   }
 }

@@ -7,6 +7,8 @@ import { createCapsules } from './capsules.js';
 import { Claw } from './claw.js';
 import { loadDeck, createGift } from './draws.js';
 import { burst, stepConfetti } from './confetti.js';
+import { ROOM, screenNet, onConnection } from './net.js';
+import qrcode from '../vendor/qrcode.js';
 
 const { W, D } = BOX;
 const $ = id => document.getElementById(id);
@@ -33,24 +35,25 @@ function fitUI() {
 }
 fitUI(); addEventListener('resize', fitUI);
 
-// 가짜 QR 무늬 (진짜 QR은 Supabase 연결 때 넣음)
-$('qr').innerHTML = Array.from({ length: 81 }, (_, k) => {
-  const r = Math.floor(k / 9), c = k % 9, f = (r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3);
-  return `<div style="border-radius:1.5px;background:${f || Math.random() < .45 ? '#3D3833' : 'transparent'}"></div>`;
-}).join('');
+// QR: 폰 패드 주소. ?play=로 다른 주소를 줄 수 있음 (예: 로컬 시험 때 PC의 내부 IP)
+const params = new URLSearchParams(location.search);
+const playBase = params.get('play') || new URL('play.html', location.href).href.split('?')[0];
+const playURL = `${playBase}?room=${ROOM}`;
+{ const q = qrcode(0, 'M'); q.addData(playURL); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
 
 // ---------- 상태
-const game = { phase: 'attract', timer: 0, demoTimer: 4, usedQ: [], endAt: 0, t: 0 };
+const game = { phase: 'attract', timer: 0, demoTimer: 4, usedQ: [], endAt: 0, t: 0, joins: {}, inputs: {}, round: 0 };
 const players = () => seats.filter(s => s.player);
 const NAMES = ['지민이네', '하준이네', '서아네', '도윤이네', '하윤이네', '시우네', '지호네', '수아네'];
 
 function setPhase(p, timer = 0) { game.phase = p; game.timer = timer; render(); }
 
 // 입장 (지금은 키보드 1·2. 다음 단계에서 폰 join으로)
-function join(i, name) {
+function join(i, name, id = 'kb' + i) {
   const s = seats[i];
   if (s.player || !['attract', 'join'].includes(game.phase)) return false;
-  s.player = { name: name || NAMES[Math.floor(Math.random() * NAMES.length)], tries: 0, state: 'wait', timer: 0, bubble: null };
+  s.player = { id, name: name || NAMES[Math.floor(Math.random() * NAMES.length)], tries: 0, state: 'wait', timer: 0, bubble: null,
+    lastG: game.inputs[id]?.g ?? 0 };
   s.claw.setColor(s.color);
   s.claw.auto = { x: s.claw.x, z: -D / 2 };
   if (game.phase === 'attract') { endDemo(); setPhase('join', TIME.join); }
@@ -128,14 +131,17 @@ function updatePop(s, dt) {
 }
 
 function endRound() {
+  // 이번 판 한 폰은 줄에서 뺀다. 카드 보다가 이미 다시 줄 선 폰(after = 이번 판)은 그대로 둔다.
+  for (const s of seats) { const p = s.player; if (p && !p.id.startsWith('kb') && game.joins[p.id]?.after !== game.round) { screenNet.kick(p.id); delete game.joins[p.id]; } }
   for (const s of seats) {
     s.player = null; s.claw.disable(); s.claw.dropHeld(); s.claw.setColor(NEUTRAL);
     s.claw.root.visible = true;
     s.claw.bounds = { x0: -W / 2 + .9, x1: W / 2 - .9 };
     s.claw.auto = { x: s.i === 0 ? -W / 4 : W / 4, z: -D / 2 };
   }
-  game.usedQ = []; game.demoTimer = 6;
+  game.usedQ = []; game.demoTimer = 6; game.round++;
   setPhase('attract');
+  fillSeats();
 }
 
 // ---------- 대기 중 데모 뽑기: 집었다가 꼭대기에서 떨어뜨림
@@ -197,7 +203,8 @@ function tick(dt) {
     for (const s of players()) {
       const p = s.player;
       if (p.state === 'play') {
-        Object.assign(s.claw.input, keyboardInput(s));
+        if (p.id.startsWith('kb')) Object.assign(s.claw.input, keyboardInput(s));
+        else { const inp = game.inputs[p.id]; s.claw.input.dx = clamp1(inp?.dx); s.claw.input.dz = clamp1(inp?.dz); }
         p.timer -= dt; if (p.timer <= 0) doGrab(s);
       } else if (p.state === 'again') { p.timer -= dt; if (p.timer <= 0) startTry(s); }
       else if (p.state === 'pop') { p.timer -= dt; updatePop(s, dt); }
@@ -211,6 +218,7 @@ function tick(dt) {
   for (const s of seats) s.claw.update(dt);
   caps.step(dt);
   stepConfetti(dt);
+  if ((game.pubTimer -= dt) <= 0) { game.pubTimer = .25; publish(); }
 }
 
 // ---------- 글자 층
@@ -224,7 +232,8 @@ function render() {
   const inRound = ['count', 'play'].includes(game.phase);
   $('join').classList.toggle('small', inRound);
   $('joinTitle').textContent = inRound ? 'QR을 찍고 다음 판에 들어와요' : 'QR을 찍고 오늘의 질문을 뽑아 보세요';
-  $('joinSub').textContent = inRound ? '금방 차례가 와요' : '내 폰이 게임 패드가 돼요 · 2명까지 같이 · 기회는 두 번';
+  const q = queueIds().length;
+  $('joinSub').textContent = inRound ? (q ? `줄 ${q}명 · 금방 차례가 와요` : '금방 차례가 와요') : '내 폰이 게임 패드가 돼요 · 2명까지 같이 · 기회는 두 번';
   $('giftHint').textContent = gift.state.given ? '🎁 오늘의 기프티콘은 주인을 찾았어요' : '🎁 오늘 어딘가에 기프티콘 하나가 숨어 있어요';
 
   // 카드
@@ -278,7 +287,8 @@ function renderAdmin() {
   const el = $('admin'); if (el.hidden) return;
   const g = gift.state;
   el.innerHTML = `<h3>진행자</h3>
-    판: <b>${game.phase}</b> · 자리 ${players().length}/2<br>
+    판: <b>${game.phase}</b> · 자리 ${players().length}/2 · 줄 ${queueIds().length} · 방 <b>${ROOM}</b> · 연결 ${game.online ? '🟢' : '🔴'}<br>
+    폰 주소: <span style="font-size:15px">${playURL}</span><br>
     기프티콘: <b>${g.given ? '나감 (' + new Date(g.at).toLocaleTimeString('ko-KR') + ')' : g.forceNext ? '다음 판에 나옴' : '아직'}</b> · 시간 ${g.start}~${g.end}<br>
     <button data-a="force">다음에 잡는 캡슐을 기프티콘으로</button><button data-a="giftReset">기프티콘 다시 (오늘 처음처럼)</button><br>
     <button data-a="start">지금 시작</button><button data-a="end">판 끝내기</button><button data-a="pour">캡슐 와르르</button><br>
@@ -293,6 +303,56 @@ $('admin').addEventListener('click', e => {
   if (a === 'pour') caps.pour(12, 1.2);
   render();
 });
+
+// ---------- 폰 연결
+const clamp1 = v => Math.max(-1, Math.min(1, Number(v) || 0));
+game.pubTimer = 0;
+
+// 줄 선 순서대로 빈자리에 앉힌다 (대기·모집 중에만)
+function queueIds() {
+  const seated = new Set(players().map(s => s.player.id));
+  return Object.entries(game.joins).filter(([id]) => !seated.has(id))
+    .sort((a, b) => (a[1].at || 0) - (b[1].at || 0)).map(([id]) => id);
+}
+function fillSeats() {
+  // 모집 중에 나간 사람은 자리 비우기
+  if (['attract', 'join'].includes(game.phase)) {
+    for (const s of seats) {
+      const p = s.player;
+      if (p && !p.id.startsWith('kb') && !game.joins[p.id]) { s.player = null; s.claw.setColor(NEUTRAL); }
+    }
+    if (game.phase === 'join' && !players().length) setPhase('attract');
+    for (const id of queueIds()) {
+      const s = seats.find(x => !x.player); if (!s) break;
+      join(s.i, String(game.joins[id].name || '').slice(0, 8) || null, id);
+    }
+  }
+  render();
+}
+screenNet.onJoins(j => { game.joins = j; fillSeats(); });
+screenNet.onInput(all => {
+  game.inputs = all;
+  for (const s of players()) {
+    const p = s.player, inp = all[p.id];
+    if (inp && (inp.g || 0) > p.lastG) { p.lastG = inp.g; doGrab(s); }
+  }
+});
+onConnection(ok => { game.online = ok; renderAdmin(); });
+
+let lastPub = '';
+function publish() {
+  const state = {
+    phase: game.phase, t: Math.max(0, Math.ceil(game.timer)), round: game.round,
+    seats: seats.map(s => {
+      const p = s.player; if (!p) return null;
+      const r = p.state === 'done' ? (p.isGift ? { gift: true } : { text: p.q.text, choices: p.q.choices || null }) : null;
+      return { id: p.id, name: p.name, color: s.color, n: s.i + 1, state: p.state, tries: p.tries, t: Math.max(0, Math.ceil(p.timer)), result: r };
+    }),
+    queue: queueIds(), given: !!gift.state.given,
+  };
+  const json = JSON.stringify(state);
+  if (json !== lastPub) { lastPub = json; screenNet.publish(state).catch(e => console.warn('publish', e)); }
+}
 
 render();
 requestAnimationFrame(frame);

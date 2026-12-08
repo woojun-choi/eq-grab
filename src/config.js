@@ -45,6 +45,18 @@ export const CLAW = {
 // 기프티콘: 하루 딱 하나, 이 시간 안에 꼭 나온다
 export const GIFT = { start: '14:00', end: '16:00', storageKey: 'eqgrab.gift' };
 
+// 폰 ↔ 큰 화면 연결: Firebase Realtime Database (eq-grab 프로젝트, 앱과 별개).
+// 웹용 설정 값이라 공개돼도 됨. 쓸 수 있는 범위는 DB 규칙(grab/ 아래만)이 막는다.
+export const FIREBASE = {
+  apiKey: 'AIzaSyCMx4CATm0grBYiAj_j0aVmahDFsRGq6gE',
+  authDomain: 'eq-grab.firebaseapp.com',
+  databaseURL: 'https://eq-grab-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'eq-grab',
+  storageBucket: 'eq-grab.firebasestorage.app',
+  messagingSenderId: '693210404278',
+  appId: '1:693210404278:web:f83c5cb6252b11db931d17',
+};
+
 // 앱 받기 (폰에서 씀)
 export const APP_LINKS = {
   ios: 'https://apps.apple.com/kr/app/id6840417142',
