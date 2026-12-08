@@ -65,7 +65,7 @@ function join(i, name, id = 'kb' + i) {
   if (s.player) return false;
   endDemo();
   s.player = { id, sid: ++game.seq, name: name || NAMES[Math.floor(Math.random() * NAMES.length)], tries: 0, state: 'count', timer: TIME.count,
-    bubble: null, lastG: game.inputs[id]?.g ?? 0, cnt: null };
+    bubble: null, lastG: 0, cnt: null };
   s.claw.setColor(s.color);
   s.claw.auto = { x: laneX(i), z: -D / 2 };
   caps.pour(6, 1.2);
@@ -94,6 +94,7 @@ function doGrab(s) {
 
 function grabbed(s, { cap, dropped }) {
   const p = s.player;
+  if (!p) { s.claw.dropHeld(); return; }        // 그사이 자리가 끝남(진행자가 끝내기)
   if (cap) {
     p.state = 'pop'; p.timer = TIME.pop;
     p.cap = s.claw.takeHeld();
@@ -138,7 +139,8 @@ function updatePop(s) {
 function finishSeat(s) {
   const p = s.player; if (!p) return;
   if (!p.id.startsWith('kb') && game.joins[p.id]?.after !== p.sid) { screenNet.kick(p.id); delete game.joins[p.id]; }
-  s.player = null; s.claw.disable(); s.claw.dropHeld(); s.claw.setColor(NEUTRAL);
+  if (p.cap) { caps.remove(p.cap); p.cap = null; }   // 펑 도중에 끝났으면 커진 캡슐 치우기
+  s.player = null; s.claw.onDone = () => s.claw.dropHeld(); s.claw.disable(); s.claw.dropHeld(); s.claw.setColor(NEUTRAL);
   s.claw.auto = { x: laneX(s.i), z: -D / 2 };
   if (!players().length) game.demoTimer = 6;
   fillSeats();
@@ -334,7 +336,8 @@ screenNet.onInput(all => {
   game.inputs = all;
   for (const s of players()) {
     const p = s.player, inp = all[p.id];
-    if (inp && (inp.g || 0) > p.lastG) { p.lastG = inp.g; doGrab(s); }
+    // 이 자리(sid)에서 새로 누른 GRAB만. 지난 자리·새로고침 전의 누름은 무시
+    if (inp && inp.sid === p.sid && (inp.g || 0) > p.lastG) { p.lastG = inp.g; doGrab(s); }
   }
 });
 onConnection(ok => { game.online = ok; renderAdmin(); });
