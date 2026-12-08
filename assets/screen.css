@@ -6,7 +6,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F4F0E8}
 .frost{background:rgba(255,253,246,.86);backdrop-filter:blur(10px);border:1.5px solid rgba(160,142,125,.28);box-shadow:0 10px 30px rgba(61,56,51,.10)}
 .logo{position:absolute;left:58px;top:44px;display:flex;align-items:center;gap:14px;padding:10px 22px 10px 12px;border-radius:22px}
 .logo b{font-size:30px;font-weight:800;display:block;line-height:1.15}
-.logo i{font-style:normal;font-family:Gaegu,cursive;font-weight:700;font-size:21px;color:#736B63;letter-spacing:0}
+.logo i{display:block;margin-top:6px;font-style:normal;font-weight:600;font-size:19px;line-height:1.2;color:#736B63}
 .seats{position:absolute;right:58px;top:52px;display:flex;gap:12px}
 .pill{display:flex;align-items:center;gap:10px;height:52px;box-sizing:border-box;padding:0 20px 0 7px;border-radius:26px;font-size:21px;font-weight:700;transition:transform .25s}
 .pill.off{color:#8F877F}
@@ -32,9 +32,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F4F0E8}
 .tries span.used{background:currentColor}
 .sec{position:absolute;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;background:#FFFDF6;border:3px solid}
 .sec.hurry{animation:blink .5s infinite alternate}
-.bub{position:absolute;transform:translate(-50%,-100%);padding:6px 20px 8px;border-radius:18px;background:#FFFDF6;border:2px solid #3D3833;font-family:Gaegu,cursive;font-weight:700;font-size:34px;white-space:nowrap;letter-spacing:0;animation:pop .35s}
-.count{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-family:Gaegu,cursive;font-weight:700;font-size:260px;color:#3D3833;text-shadow:0 8px 0 #FFFDF6,0 0 40px #FFFDF6;letter-spacing:0}
-.count.go{animation:pop .5s}
+.bub{position:absolute;transform:translate(-50%,-100%);padding:8px 22px;border-radius:18px;background:#FFFDF6;border:3px solid;font-weight:800;font-size:30px;white-space:nowrap;box-shadow:0 8px 20px rgba(61,56,51,.12)}
+.cnt{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:220px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:0 8px 0 #FFFDF6,0 0 40px #FFFDF6}
 .card{position:absolute;top:500px;width:860px;box-sizing:border-box;padding:46px 60px 42px;border-radius:30px;background:#FFFDF6;
   box-shadow:0 30px 70px rgba(61,56,51,.22),0 0 0 1.5px rgba(160,142,125,.3);text-align:center;transform:translateX(-50%);animation:cardIn .55s cubic-bezier(.2,1.4,.4,1)}
 .card.two{width:820px;padding:40px 48px 36px}
@@ -56,10 +55,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F4F0E8}
 .admin button{font:inherit;font-size:17px;margin:4px 6px 0 0;padding:6px 12px;border-radius:12px;border:1.5px solid #CFC6B8;background:#fff;cursor:pointer}
 .admin kbd{font-family:inherit;font-weight:700;padding:0 6px;border-radius:6px;background:#EFEAE1}
 @keyframes pop{0%{transform:translate(-50%,-100%) scale(.6)}60%{transform:translate(-50%,-100%) scale(1.08)}100%{transform:translate(-50%,-100%) scale(1)}}
-.pill.pop,.count.go{animation-name:pop2}
+.pill.pop{animation-name:pop2}
 @keyframes pop2{0%{scale:.6}60%{scale:1.1}100%{scale:1}}
 @keyframes blink{to{opacity:.35}}
 @keyframes cardIn{from{opacity:0;transform:translateX(-50%) translateY(60px) scale(.85)}to{opacity:1;transform:translateX(-50%)}}
 @keyframes flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
-.soundhint{position:absolute;right:58px;bottom:44px;padding:12px 20px;border-radius:999px;font-size:20px;font-weight:700;color:#736B63;pointer-events:auto;cursor:pointer}
-.soundhint[hidden]{display:none}
