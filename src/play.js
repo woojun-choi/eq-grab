@@ -34,7 +34,9 @@ let online = false;
 let joined = sessionStorage.getItem('eqgrab.joined') === ROOM;
 let myJoin = null;
 let mine = null;                     // 이번에 받은 결과 {result | out, name, n, color, at}
-let g = Number(sessionStorage.getItem('eqgrab.g') || 0);
+// GRAB 누름: 누른 시각(ms)과 그때 내 자리 번호(sid)를 같이 보낸다.
+// 큰 화면은 '이번 자리에서, 전보다 나중에 누른 것'만 GRAB으로 친다 → 새로고침·다시 참여해도 예전 누름이 따라오지 않는다.
+let g = 0, gSid = null;
 let name = localStorage.getItem('eqgrab.name') || '';
 let lastKey = '', lastSeatState = '', lastT = null;
 let skipSid = null;                   // 카드 보다가 다시 줄 선 경우: 끝난 그 자리(sid)는 무시
@@ -198,7 +200,7 @@ function hud(seat) {
   if (tr) tr.innerHTML = Array.from({ length: TRIES }, (_, k) => `<span class="${k < seat.tries ? 'used' : ''}"></span>`).join('');
 }
 let dx = 0, dz = 0;
-function send() { phoneNet.input(id, dx, dz, g); }
+function send() { phoneNet.input(id, dx, dz, g, gSid); }
 function bindPad() {
   const pad = document.getElementById('dpad'), knob = document.getElementById('knob'), grab = document.getElementById('grab');
   const setDir = (nx, nz) => {
@@ -218,7 +220,7 @@ function bindPad() {
   pad.onpointerup = pad.onpointercancel = () => setDir(0, 0);
   grab.onpointerdown = e => {
     e.preventDefault(); grab.classList.add('down');
-    g++; sessionStorage.setItem('eqgrab.g', g); dx = dz = 0; ping('grab', 90); send();
+    g = Date.now(); gSid = current().seat?.sid ?? null; dx = dz = 0; ping('grab', 90); send();
   };
   grab.onpointerup = grab.onpointercancel = () => grab.classList.remove('down');
 }

@@ -35,7 +35,7 @@ export const phoneNet = {
     await set(path(`joins/${id}`), { name: name.slice(0, 8), at: serverTimestamp(), after });
   },
   leave(id) { remove(path(`joins/${id}`)); remove(path(`input/${id}`)); },
-  input(id, dx, dz, g) { return set(path(`input/${id}`), { dx, dz, g }); },
+  input(id, dx, dz, g, sid = null) { return set(path(`input/${id}`), { dx, dz, g, sid }); },
   onState(cb) { onValue(path('state'), s => cb(s.val())); },
   onMyJoin(id, cb) { onValue(path(`joins/${id}`), s => cb(s.val())); },
 };
