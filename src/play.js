@@ -142,10 +142,8 @@ function draw() {
   } else if (v === 'pad') {
     app.innerHTML = `<div class="hud"><span style="display:flex;align-items:center;gap:8px"><span class="dot" style="width:34px;height:34px;font-size:16px;background:${seat.color}">${seat.n}</span>${esc(seat.name)}
       <span class="tries" id="tries" style="color:${seat.color}"></span></span><span class="sec" id="sec"></span></div>
-      <div class="pad"><div class="dpad" id="dpad"><div class="arm h"></div><div class="arm v"></div>
-        <span class="ar" style="left:46%;top:4%">▲</span><span class="ar" style="left:46%;bottom:4%">▼</span><span class="ar" style="left:5%;top:42%">◀</span><span class="ar" style="right:5%;top:42%">▶</span>
-        <div class="knob" id="knob" style="background:${seat.color}"></div></div>
-      <button class="grab" id="grab" style="background:${seat.color};box-shadow:0 8px 0 rgba(0,0,0,.18)">GRAB</button></div>`;
+      <div class="pad" style="--c:${seat.color}"><div class="well"><div class="dpad" id="dpad">${crossSVG}</div></div>
+      <div class="gwell"><button class="grab" id="grab"><span>GRAB</span></button></div></div>`;
     bindPad();
     hud(seat);
   } else if (v === 'grab') {
@@ -201,12 +199,27 @@ function hud(seat) {
 }
 let dx = 0, dz = 0;
 function send() { phoneNet.input(id, dx, dz, g, gSid); }
+// 입체 십자키: 옆면(아래로 밀린 같은 모양) + 윗면 + 새긴 화살표
+const crossSVG = (() => {
+  const R = (y = 0, a = '') => `<rect x="33" y="${6 + y}" width="34" height="88" rx="10" ${a}/><rect x="6" y="${33 + y}" width="88" height="34" rx="10" ${a}/>`;
+  const chev = d => `<path d="${d}" class="cv"/><path d="${d}" class="cvl" transform="translate(0 1.2)"/>`;
+  return `<svg class="cross" viewBox="0 0 100 106" aria-hidden="true">
+    <defs><linearGradient id="cTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF9EE"/><stop offset="1" stop-color="#F3E4CC"/></linearGradient>
+    <radialGradient id="cDim" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#E9D6B8"/><stop offset="1" stop-color="#FBF2E2"/></radialGradient></defs>
+    <g class="sd">${R(7, 'fill="#D9C19E" stroke="#8D7558" stroke-width="2.4"')}${R(7, 'fill="#D9C19E"')}</g>
+    <g>${R(0, 'fill="none" stroke="#8D7558" stroke-width="2.4"')}${R(0, 'fill="url(#cTop)"')}</g>
+    <circle cx="50" cy="50" r="10" fill="url(#cDim)"/>
+    <g class="arw">${chev('M44 21 50 15 56 21')}${chev('M44 79 50 85 56 79')}${chev('M21 44 15 50 21 56')}${chev('M79 44 85 50 79 56')}</g>
+    <g class="hl"><rect data-d="u" x="35.5" y="8.5" width="29" height="30" rx="8"/><rect data-d="d" x="35.5" y="61.5" width="29" height="30" rx="8"/>
+    <rect data-d="l" x="8.5" y="35.5" width="30" height="29" rx="8"/><rect data-d="r" x="61.5" y="35.5" width="30" height="29" rx="8"/></g></svg>`;
+})();
 function bindPad() {
-  const pad = document.getElementById('dpad'), knob = document.getElementById('knob'), grab = document.getElementById('grab');
+  const pad = document.getElementById('dpad'), cross = pad.firstElementChild, grab = document.getElementById('grab');
   const setDir = (nx, nz) => {
     if (nx === dx && nz === dz) return;
     dx = nx; dz = nz; buzz(12); send();
-    knob.style.transform = `translate(calc(-50% + ${dx * 110}%), calc(-50% + ${dz * 110}%))`;
+    cross.style.transform = `rotateX(${-dz * 16}deg) rotateY(${dx * 16}deg)`;
+    pad.dataset.dir = (dz < 0 ? 'u' : dz > 0 ? 'd' : '') + (dx < 0 ? 'l' : dx > 0 ? 'r' : '');
   };
   const fromPointer = e => {
     const r = pad.getBoundingClientRect();
