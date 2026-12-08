@@ -11,6 +11,8 @@ function init() {
   if (ctx) return ctx;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
+  // 아이폰: 'ambient' = 무음 스위치를 따르고, 듣던 음악도 끊지 않는다.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch {}
   ctx = new AC();
   master = ctx.createGain(); master.connect(ctx.destination);
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(master);

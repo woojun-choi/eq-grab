@@ -9,8 +9,22 @@ import { sound } from './sound.js';
 const id = phoneId();
 const app = document.getElementById('app');
 const band = document.getElementById('appband');
-// 진동(안드로이드) + 작은 소리(아이폰은 진동이 안 돼서 소리로 대신 알려 줌. 무음 모드면 조용함)
-const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
+// 진동: 안드로이드는 vibrate. 아이폰은 웹 진동이 막혀 있어서, iOS 18 사파리의
+// "스위치 체크박스를 누르면 톡 진동" 동작을 빌린다. 손가락으로 누르는 순간에만 울린다(GRAB·십자키·참여).
+// 소리는 무음 모드를 따른다(전시장에서 갑자기 폰 소리가 나지 않게).
+function iosTap() {
+  const label = document.createElement('label'), input = document.createElement('input');
+  input.type = 'checkbox'; input.setAttribute('switch', '');
+  label.setAttribute('aria-hidden', 'true'); label.style.display = 'none';
+  label.appendChild(input); document.body.appendChild(label);
+  label.click(); label.remove();
+}
+const buzz = p => {
+  try {
+    if (navigator.vibrate) navigator.vibrate(p);
+    else if (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) iosTap();
+  } catch {}
+};
 const ping = (name, p) => { buzz(p); sound.play(name); };
 for (const ev of ['pointerdown', 'touchend']) addEventListener(ev, () => sound.unlock(), { passive: true });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
