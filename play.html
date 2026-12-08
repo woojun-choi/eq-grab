@@ -16,6 +16,18 @@
 </head><body>
 <main id="app"></main>
 <div id="appband" class="appband" hidden></div>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-<script type="module" src="src/play.js"></script>
+<!-- 새로 올린 버전이 폰·TV에 바로 보이게: 배포 시각을 붙여 코드·CSS를 받는다(브라우저가 예전 파일을 10분씩 붙잡지 않게) -->
+<script>
+(function (entry, css) {
+  function go(v) {
+    var q = v ? '?v=' + v : '', map = { three: './vendor/three.module.js' };
+    'capsules claw confetti config draws net pad3d play scene screen sound text'.split(' ').forEach(function (n) { map['./src/' + n + '.js'] = './src/' + n + '.js' + q; });
+    var im = document.createElement('script'); im.type = 'importmap'; im.textContent = JSON.stringify({ imports: map }); document.head.appendChild(im);
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = css + q; document.head.appendChild(l);
+    var s = document.createElement('script'); s.type = 'module'; s.src = entry + q; document.body.appendChild(s);
+  }
+  fetch(location.pathname, { method: 'HEAD', cache: 'no-store' })
+    .then(function (r) { go(Date.parse(r.headers.get('last-modified')) || Date.now()); }, function () { go(''); });
+})('src/play.js', 'assets/play.css');
+</script>
 </body></html>
