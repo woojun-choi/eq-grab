@@ -1,0 +1,301 @@
+// 큰 화면: 판 흐름 + 글자 층. 큰 화면이 게임 상태의 주인이다.
+// 판: attract(대기·데모) → join(모집) → count(3·2·1) → play(각자 기회 최대 2번) → 카드 → attract
+import * as THREE from 'three';
+import { BOX, CAPSULE, SEATS, TIME, TRIES, MISS_CHANCE, CLAW } from './config.js';
+import { createStage } from './scene.js';
+import { createCapsules } from './capsules.js';
+import { Claw } from './claw.js';
+import { loadDeck, createGift } from './draws.js';
+import { burst, stepConfetti } from './confetti.js';
+
+const { W, D } = BOX;
+const $ = id => document.getElementById(id);
+const quality = new URLSearchParams(location.search).get('q') || 'high';
+
+// ---------- 준비
+const stage = createStage($('gl'), { quality });
+const caps = await createCapsules(stage.scene);
+caps.fill(CAPSULE.COUNT);
+const deck = await loadDeck();
+const gift = createGift();
+
+const NEUTRAL = '#CFC6B8';
+const seats = SEATS.map((s, i) => {
+  const claw = new Claw(stage.scene, caps, NEUTRAL);
+  claw.x = i === 0 ? -W / 4 : W / 4;
+  return { i, ...s, claw, player: null };
+});
+
+// 글자 층 크기 맞추기
+function fitUI() {
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  $('ui').style.transform = `translate(${(innerWidth - 1920 * k) / 2}px,${(innerHeight - 1080 * k) / 2}px) scale(${k})`;
+}
+fitUI(); addEventListener('resize', fitUI);
+
+// 가짜 QR 무늬 (진짜 QR은 Supabase 연결 때 넣음)
+$('qr').innerHTML = Array.from({ length: 81 }, (_, k) => {
+  const r = Math.floor(k / 9), c = k % 9, f = (r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3);
+  return `<div style="border-radius:1.5px;background:${f || Math.random() < .45 ? '#3D3833' : 'transparent'}"></div>`;
+}).join('');
+
+// ---------- 상태
+const game = { phase: 'attract', timer: 0, demoTimer: 4, usedQ: [], endAt: 0, t: 0 };
+const players = () => seats.filter(s => s.player);
+const NAMES = ['지민이네', '하준이네', '서아네', '도윤이네', '하윤이네', '시우네', '지호네', '수아네'];
+
+function setPhase(p, timer = 0) { game.phase = p; game.timer = timer; render(); }
+
+// 입장 (지금은 키보드 1·2. 다음 단계에서 폰 join으로)
+function join(i, name) {
+  const s = seats[i];
+  if (s.player || !['attract', 'join'].includes(game.phase)) return false;
+  s.player = { name: name || NAMES[Math.floor(Math.random() * NAMES.length)], tries: 0, state: 'wait', timer: 0, bubble: null };
+  s.claw.setColor(s.color);
+  s.claw.auto = { x: s.claw.x, z: -D / 2 };
+  if (game.phase === 'attract') { endDemo(); setPhase('join', TIME.join); }
+  if (players().length === seats.length) game.timer = Math.min(game.timer, 1.5);
+  render(); popSeat(i);
+  return true;
+}
+
+// 칸 나누기: 1명이면 전체, 2명이면 반씩
+function setLanes() {
+  const ps = players();
+  for (const s of seats) {
+    if (!s.player) { s.claw.root.visible = false; continue; }
+    s.claw.root.visible = true;
+    if (ps.length === 1) { s.claw.bounds = { x0: -W / 2 + .9, x1: W / 2 - .9 }; }
+    else s.claw.bounds = s.i === 0 ? { x0: -W / 2 + .9, x1: -.5 } : { x0: .5, x1: W / 2 - .9 };
+    const cx = (s.claw.bounds.x0 + s.claw.bounds.x1) / 2;
+    s.claw.auto = { x: cx, z: -D / 2 };
+  }
+}
+
+function startTry(s) {
+  const p = s.player;
+  p.tries++; p.state = 'play'; p.timer = TIME.play; p.bubble = null;
+  s.claw.auto = null; s.claw.enable();
+  render();
+}
+
+function doGrab(s) {
+  const p = s.player;
+  if (!p || p.state !== 'play') return;
+  p.state = 'grab';
+  s.claw.disable();
+  s.claw.grab(MISS_CHANCE[p.tries - 1] ?? 0);
+  s.claw.onDone = res => grabbed(s, res);
+  render();
+}
+
+function grabbed(s, { cap }) {
+  const p = s.player;
+  if (cap) {
+    p.state = 'pop'; p.timer = TIME.pop;
+    p.cap = s.claw.takeHeld();
+    p.isGift = gift.roll();
+    if (p.isGift) gift.markGiven();
+    else { p.q = deck.next(game.usedQ); game.usedQ.push(p.q.id); }
+    p.bubble = null;
+  } else if (p.tries < TRIES) {
+    p.state = 'again'; p.timer = TIME.again; p.bubble = '아깝다! 한 번 더';
+  } else {
+    p.state = 'out'; p.bubble = '다음에 또 만나요'; markDone(p);
+  }
+  render();
+}
+
+function markDone(p) { p.doneAt = game.t; }
+
+// 꼭대기에서 캡슐이 커지며 흔들리다 펑
+function updatePop(s, dt) {
+  const p = s.player, c = p.cap;
+  const k = 1 - p.timer / TIME.pop;                       // 0 → 1
+  const scale = 1 + Math.min(k * 1.6, 1) * .9;
+  const wob = Math.sin(game.t * 40) * .12 * k;
+  c.mesh.scale.setScalar(scale);
+  const x = s.claw.x + wob, y = CLAW.topY - .98 - k * .6, z = s.claw.z + k * 1.8;
+  caps.moveHeld(c, x, y, z);
+  if (p.timer <= 0) {
+    burst(stage.scene, c.mesh.position.clone(), p.isGift);
+    caps.remove(c); p.cap = null;
+    caps.pour(1, .1);                                     // 하나 나간 만큼 위에서 채움
+    p.state = 'done'; markDone(p);
+    if (p.isGift) { $('flash').classList.remove('on'); void $('flash').offsetWidth; $('flash').classList.add('on'); }
+    render();
+  }
+}
+
+function endRound() {
+  for (const s of seats) {
+    s.player = null; s.claw.disable(); s.claw.dropHeld(); s.claw.setColor(NEUTRAL);
+    s.claw.root.visible = true;
+    s.claw.bounds = { x0: -W / 2 + .9, x1: W / 2 - .9 };
+    s.claw.auto = { x: s.i === 0 ? -W / 4 : W / 4, z: -D / 2 };
+  }
+  game.usedQ = []; game.demoTimer = 6;
+  setPhase('attract');
+}
+
+// ---------- 대기 중 데모 뽑기: 집었다가 꼭대기에서 떨어뜨림
+let demo = null;
+function startDemo() {
+  const s = seats[Math.floor(Math.random() * seats.length)];
+  demo = s;
+  s.claw.auto = { x: (Math.random() - .5) * (W - 4), z: -1.5 - Math.random() * (D - 3), done: () => {
+    if (demo !== s) return;
+    s.claw.grab(0);
+    s.claw.onDone = () => setTimeout(() => { if (demo === s) { s.claw.dropHeld(); demo = null; } }, 900);
+  } };
+}
+function endDemo() {
+  if (!demo) return;
+  const s = demo; demo = null;
+  s.claw.auto = null; s.claw.onDone = null;
+  if (s.claw.state === 'idle') s.claw.dropHeld();
+  else s.claw.onDone = () => s.claw.dropHeld();
+}
+
+// ---------- 키보드
+const down = new Set();
+addEventListener('keydown', e => {
+  if (e.repeat) return;
+  down.add(e.code);
+  seats.forEach((s, i) => {
+    if (e.code === s.keys.join) join(i);
+    if (e.code === s.keys.grab) doGrab(s);
+  });
+  if (e.code === 'KeyO') { $('admin').hidden = !$('admin').hidden; renderAdmin(); }
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+function keyboardInput(s) {
+  const k = s.keys;
+  return { dx: (down.has(k.right) ? 1 : 0) - (down.has(k.left) ? 1 : 0), dz: (down.has(k.down) ? 1 : 0) - (down.has(k.up) ? 1 : 0) };
+}
+
+// ---------- 매 프레임
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 1 / 20); last = now;
+  tick(dt);
+  stage.renderer.render(stage.scene, stage.camera);
+  renderFloat();
+  requestAnimationFrame(frame);
+}
+function tick(dt) {
+  game.t += dt;
+  game.timer -= dt;
+  if (game.phase === 'attract') {
+    if (!demo && (game.demoTimer -= dt) <= 0) { startDemo(); game.demoTimer = TIME.demoEvery; }
+  } else if (game.phase === 'join' && game.timer <= 0) {
+    setLanes(); caps.pour(14, 1.6); setPhase('count', TIME.count);
+  } else if (game.phase === 'count' && game.timer <= 0) {
+    players().forEach(startTry); setPhase('play');
+  } else if (game.phase === 'play') {
+    for (const s of players()) {
+      const p = s.player;
+      if (p.state === 'play') {
+        Object.assign(s.claw.input, keyboardInput(s));
+        p.timer -= dt; if (p.timer <= 0) doGrab(s);
+      } else if (p.state === 'again') { p.timer -= dt; if (p.timer <= 0) startTry(s); }
+      else if (p.state === 'pop') { p.timer -= dt; updatePop(s, dt); }
+    }
+    const ps = players();
+    if (ps.every(s => ['done', 'out'].includes(s.player.state))) {
+      const lastDone = Math.max(...ps.map(s => s.player.doneAt));
+      if (game.t - lastDone >= TIME.card) endRound();
+    }
+  }
+  for (const s of seats) s.claw.update(dt);
+  caps.step(dt);
+  stepConfetti(dt);
+}
+
+// ---------- 글자 층
+function popSeat(i) { const el = $('seats').children[i]; el?.classList.remove('pop'); void el?.offsetWidth; el?.classList.add('pop'); }
+
+function render() {
+  $('seats').innerHTML = seats.map(s => s.player
+    ? `<div class="pill frost"><div class="dot" style="background:${s.color}">${s.i + 1}</div>${s.player.name}</div>`
+    : `<div class="pill frost off"><div class="dot" style="background:#EFEAE1;color:#8F877F">${s.i + 1}</div>빈자리</div>`).join('');
+
+  const inRound = ['count', 'play'].includes(game.phase);
+  $('join').classList.toggle('small', inRound);
+  $('joinTitle').textContent = inRound ? 'QR을 찍고 다음 판에 들어와요' : 'QR을 찍고 오늘의 질문을 뽑아 보세요';
+  $('joinSub').textContent = inRound ? '금방 차례가 와요' : '내 폰이 게임 패드가 돼요 · 2명까지 같이 · 기회는 두 번';
+  $('giftHint').textContent = gift.state.given ? '🎁 오늘의 기프티콘은 주인을 찾았어요' : '🎁 오늘 어딘가에 기프티콘 하나가 숨어 있어요';
+
+  // 카드
+  const done = players().filter(s => s.player.state === 'done');
+  const two = players().length === 2;
+  $('cards').innerHTML = done.map(s => {
+    const p = s.player, cx = two ? (s.i === 0 ? 500 : 1420) : 960;
+    const who = `<div class="who"><div class="dot" style="background:${s.color}">${s.i + 1}</div>${p.name}가 뽑은 ${p.isGift ? '캡슐' : '질문'}</div>`;
+    const tapes = `<div class="tape" style="left:56px;background-color:#FFD34A;transform:rotate(-6deg)"></div><div class="tape" style="right:56px;background-color:#FF9B73;transform:rotate(5deg)"></div>`;
+    if (p.isGift) return `<div class="card gift ${two ? 'two' : ''}" style="left:${cx}px">${tapes}${who}
+      <div class="q"><span class="big">🎁</span><br>오늘 단 하나,<br>기프티콘 당첨!</div><div class="s">부스 스태프에게 폰 화면을 보여 주세요</div></div>`;
+    const ch = p.q.choices ? `<div class="ch">${p.q.choices.map(c => `<span>${c}</span>`).join('')}</div>` : '';
+    return `<div class="card ${two ? 'two' : ''}" style="left:${cx}px">${tapes}${who}<div class="q">${p.q.text}</div>${ch}<div class="s">오늘 저녁, 가족에게 물어보세요</div></div>`;
+  }).join('');
+  // 카드가 이미 그려진 것은 다시 튀지 않게
+  for (const el of $('cards').children) if (cardSeen.has(el.textContent)) el.style.animation = 'none'; else cardSeen.add(el.textContent);
+  if (!done.length) cardSeen.clear();
+  renderAdmin();
+}
+const cardSeen = new Set();
+
+// 집게를 따라다니는 이름표·남은 시간·말풍선 (매 프레임)
+let lastCount = null;
+function renderFloat() {
+  let html = '';
+  for (const s of seats) {
+    const p = s.player; if (!p || !s.claw.root.visible) continue;
+    const [x, y] = stage.toScreen(s.claw.x, s.claw.y + .75, s.claw.z);
+    const tries = Array.from({ length: TRIES }, (_, k) => `<span class="${k < p.tries ? 'used' : ''}"></span>`).join('');
+    html += `<div class="tag frost" style="left:${x}px;top:${y}px;color:#3D3833"><div class="dot" style="background:${s.color}">${s.i + 1}</div>${p.name}<span class="tries" style="color:${s.color}">${tries}</span></div>`;
+    if (p.state === 'play') {
+      const [sx, sy] = stage.toScreen(s.claw.x + 1.05, s.claw.y + .1, s.claw.z);
+      const sec = Math.ceil(p.timer);
+      html += `<div class="sec ${sec <= 5 ? 'hurry' : ''}" style="left:${sx}px;top:${sy}px;border-color:${s.color};color:${s.color}">${sec}</div>`;
+    }
+    if (p.bubble) html += `<div class="bub" style="left:${x}px;top:${y - 52}px">${p.bubble}</div>`;
+  }
+  $('float').innerHTML = html;
+
+  const c = game.phase === 'count' ? Math.ceil(game.timer) : game.phase === 'join' ? null : null;
+  const label = game.phase === 'count' ? (c > 0 ? String(c) : '') : '';
+  if (label !== lastCount) {
+    $('count').textContent = label; $('count').classList.remove('go'); void $('count').offsetWidth; if (label) $('count').classList.add('go');
+    lastCount = label;
+  }
+  if (game.phase === 'join') $('joinSub').textContent = `다른 한 명을 기다려요 · ${Math.max(0, Math.ceil(game.timer))}초 뒤 시작`;
+}
+
+// ---------- 진행자 화면 (O 키)
+function renderAdmin() {
+  const el = $('admin'); if (el.hidden) return;
+  const g = gift.state;
+  el.innerHTML = `<h3>진행자</h3>
+    판: <b>${game.phase}</b> · 자리 ${players().length}/2<br>
+    기프티콘: <b>${g.given ? '나감 (' + new Date(g.at).toLocaleTimeString('ko-KR') + ')' : g.forceNext ? '다음 판에 나옴' : '아직'}</b> · 시간 ${g.start}~${g.end}<br>
+    <button data-a="force">다음에 잡는 캡슐을 기프티콘으로</button><button data-a="giftReset">기프티콘 다시 (오늘 처음처럼)</button><br>
+    <button data-a="start">지금 시작</button><button data-a="end">판 끝내기</button><button data-a="pour">캡슐 와르르</button><br>
+    <span style="color:#736B63;font-size:16px"><kbd>1</kbd><kbd>2</kbd> 입장 · 1P <kbd>WASD</kbd>+<kbd>Space</kbd> · 2P <kbd>방향키</kbd>+<kbd>Enter</kbd> · <kbd>O</kbd> 닫기</span>`;
+}
+$('admin').addEventListener('click', e => {
+  const a = e.target.dataset.a;
+  if (a === 'force') gift.forceNext(true);
+  if (a === 'giftReset') gift.reset();
+  if (a === 'start' && game.phase === 'join') game.timer = 0;
+  if (a === 'end') endRound();
+  if (a === 'pour') caps.pour(12, 1.2);
+  render();
+});
+
+render();
+requestAnimationFrame(frame);
+
+// 시험용 손잡이 (콘솔에서 window.__grab)
+window.__grab = { game, seats, caps, gift, join, doGrab, endRound, tick };

@@ -1,5 +1,24 @@
 # eq-grab 인수인계 로그
 
+## 2026-12-08 — PRD v0.6, 룩 시안, 큰 화면 제작 시작 (키보드판)
+
+**지금 상태**: 새 담당자가 이어받음. 사용자가 레퍼런스 릴스(Lucky Grab 테마 소개)를 보여 주며 방향을 다시 잡음 → `docs/PRD.md` **v0.6**.
+- 가로 TV, **최대 2명**, **기회 두 번·놓칠 수 있음**, **질문은 TV에 크게**, 영상 같은 **단순한 입체 상자**(마당 배경 뺌).
+- **기프티콘은 하루 딱 하나**, 캡슐 색과 상관없이, **14:00~16:00 사이**에 꼭 나옴(잡는 순간 판정, `src/draws.js`). 당첨 카드엔 질문 없이 앱 받기만. 연락처는 스태프가 현장에서 받고 사용자가 카톡으로 보냄(웹은 저장 안 함).
+- 앱 받기: 아이폰 App Store `id6840417142`, 안드로이드는 `eungdap-770f5.web.app` 홈 화면에 추가(`src/config.js`의 `APP_LINKS`).
+- 룩 시안 승인: `docs/look/look.html`, 캡처 `docs/look/shots/Look_Idle.png`·`Look_Pop.png`.
+- **큰 화면 제작(키보드판)**: `screen.html` + `src/`(config·scene·capsules·claw·draws·confetti·screen). Rapier 물리 캡슐 150개, 집게 2개·2칸, 집기/놓침, 기회 2번, 펑 → TV 카드(2장 나란히), 기프티콘 금빛 연출, 대기 데모 뽑기, 진행자 화면(O 키). 라이브러리는 `vendor/`에 복사해 둠(`npm run vendor`).
+- `questions.json`을 새 형식 `{id, text, choices?}`로 바꿈(아직 임시 27개).
+- 브랜치: `claude/prd-v06-two-players`(PRD·룩) → 그 위에 `claude/app-screen-keyboard`(앱). **푸시 안 함.**
+
+**남은 일**: 폰 연결 — Supabase 채널 + `play.html` 패드(PRD 9장 12/10), 폰 카드·이미지 공유·앱 받기 띠, 소리·진동, 진짜 QR. 사용자 몫: Supabase URL·anon 키, 질문 목록(12/12), 기프티콘 종류, 일정안(12/14~17 제작에 쓰기) 승인.
+
+**알아 둘 것**:
+- 시험: `python -m http.server 8123` → `http://localhost:8123/screen.html`. 1·2 입장, 1P WASD+Space, 2P 방향키+Enter, O 진행자. 콘솔 `window.__grab`(game·seats·caps·gift·join·doGrab·tick)으로 시간을 직접 돌려 시험할 수 있음.
+- 무작위 위치 30번 시험: 잡음 17 · 올라가다 떨어뜨림 7 · 빈손 6. 첫 기회 성공 약 57%, 두 번 안에 약 85%. 어렵다 싶으면 `MISS_CHANCE`·`CLAW.reach`(config)로 맞춤.
+- 실제 TV·전시 PC에서 fps는 아직 못 봄. 무거우면 `screen.html?q=normal`(그림자·해상도 낮춤).
+- 글꼴(Pretendard·Gaegu)은 아직 CDN. 인터넷 없이 돌리려면 로컬로 옮겨야 함.
+
 ## 2026-12-01 — 캡슐 크게·적게, 2D/3D 비교 이미지
 
 **지금 상태**: 코드 없음. 와이어프레임 캔버스(https://claude.ai/artifact/7vqzFzBB2nLnCKcuayEGaP, 버전 19)에서 사용자 요청대로 2D·3D 모두 캡슐을 약 1.6배 키우고 수를 절반 아래로 줄임(2D는 더미 높이도 낮춰 마당이 보이게). 2D/3D를 나란히 붙인 비교 이미지 `docs/wireframe/shots/compare_2D_3D.png`(왼쪽 2D, 오른쪽 3D / 위 대기, 아래 펑)를 만들어 보여 줌.
