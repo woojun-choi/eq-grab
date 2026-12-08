@@ -13,4 +13,7 @@
 
 남아 있는 파일: `docs/`(기획), `questions.json`(임시 질문 27개, `tmp-` 번호 — 사용자가 새로 써 주면 이 파일만 바꿈).
 
-실시간 연결은 Supabase Realtime 채널(`grab:{room}`, 테이블 없음), 배포는 GitHub Pages 예정.
+실시간 연결은 Firebase Realtime Database(별도 프로젝트 `eq-grab`, `grab/{room}/` 아래만), 배포는 GitHub Pages 예정.
+
+- 큰 화면: `screen.html?room=booth` · 폰: `play.html?room=booth` (TV의 QR)
+- 로컬 시험: `python -m http.server 8123` → `http://localhost:8123/screen.html`
