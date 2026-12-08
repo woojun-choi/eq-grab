@@ -345,15 +345,19 @@ async function cardBlob(r, m) {
   x.fillText('매일 가족에게 질문 하나,', ix + ic + 44, by + 128); x.fillText('다 같이 답하면 열려요', ix + ic + 44, by + 166);
   return new Promise(res => c.toBlob(res, 'image/png'));
 }
+// 단톡방으로: 질문 그림 + 응답하라 설치 링크(기기에 맞는 스토어로 보내 주는 주소). 질문 글은 그림에 있으니 따로 안 보낸다.
+const installURL = new URL('play.html?go=app', location.href).href.split('#')[0];
 async function shareCard(r, m) {
   const blob = await cardBlob(r, m);
   const file = new File([blob], '오늘의질문.png', { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: '오늘의 질문', text: `오늘 저녁 우리 가족에게 묻고 싶은 질문: ${r.text}` }); return; }
+    try { await navigator.share({ files: [file], text: `응답하라 앱 받기 ${installURL}` }); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   download(blob);
-  alert('이미지를 저장했어요. 사진첩에서 가족 단톡방에 보내 주세요!');
+  const copied = await navigator.clipboard?.writeText(installURL).then(() => true, () => false);
+  alert(copied ? '이미지를 저장하고 앱 설치 링크를 복사했어요. 가족 단톡방에 이미지와 링크를 같이 보내 주세요!'
+    : '이미지를 저장했어요. 사진첩에서 가족 단톡방에 보내 주세요!');
 }
 async function saveCard(r, m) { download(await cardBlob(r, m)); }
 function download(blob) {
