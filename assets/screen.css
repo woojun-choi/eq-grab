@@ -1,5 +1,5 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#F4F0E8}
-#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#gl{position:fixed;display:block}
 /* 글자 층은 1920×1080 기준. screen.js가 화면 크기에 맞춰 늘린다 */
 #ui{position:fixed;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;pointer-events:none;
   font-family:'Pretendard Variable',Pretendard,sans-serif;color:#3D3833;letter-spacing:-.025em}
