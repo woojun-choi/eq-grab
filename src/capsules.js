@@ -46,7 +46,8 @@ export async function createCapsules(scene) {
   const mats = new Map();
   const material = (kind, color) => {
     const k = kind + color;
-    if (!mats.has(k)) mats.set(k, new THREE.MeshPhysicalMaterial({ map: capTexture(kind, color), roughness: .32, clearcoat: 1, clearcoatRoughness: .12 }));
+    // 코팅을 너무 매끈하게 하면 가장자리 반사가 픽셀 크기로 깨져 테두리가 지글거린다 → 살짝 무르게
+    if (!mats.has(k)) mats.set(k, new THREE.MeshPhysicalMaterial({ map: capTexture(kind, color), roughness: .42, clearcoat: .5, clearcoatRoughness: .3 }));
     return mats.get(k);
   };
 
