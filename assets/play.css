@@ -89,14 +89,50 @@ input.name::placeholder{color:#B4ABA0;font-weight:500}
 .sec.hurry{color:#F2645A;animation:bl .5s infinite alternate}
 @keyframes bl{to{opacity:.4}}
 
-/* 질문 카드 */
-.card{position:relative;width:100%;padding:34px 22px 28px;border-radius:24px;background:#FFFDF6;box-shadow:0 18px 40px rgba(61,56,51,.14),0 0 0 1.5px rgba(160,142,125,.25);text-align:center}
-.card .tape{position:absolute;top:-14px;width:96px;height:28px;opacity:.85;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 7px,transparent 7px 14px)}
-.card .q{margin-top:14px;font-size:27px;font-weight:800;line-height:1.35;word-break:keep-all}
-.card .ch{display:flex;justify-content:center;gap:10px;margin-top:14px}
-.card .ch span{padding:8px 16px;border-radius:14px;background:#F3EEE5;font-weight:700}
-.card .s{margin-top:14px;font-family:Gaegu,cursive;font-weight:700;font-size:22px;color:#736B63;letter-spacing:0}
-.card.gift{background:linear-gradient(180deg,#FFF6DA,#FFFDF6);box-shadow:0 18px 50px rgba(201,150,20,.3),0 0 0 3px #FFC21F}
+/* 질문 카드: 열린 캡슐에서 쏙 올라온 종이 쪽지 */
+.stage{position:relative;justify-content:center}
+.card{position:relative;width:100%;padding:34px 22px 28px;border-radius:24px;background:#FFFDF6;text-align:center;
+  box-shadow:0 1px 0 #fff inset,0 0 0 1.5px rgba(160,142,125,.22),0 2px 3px rgba(61,56,51,.08),0 12px 24px rgba(61,56,51,.1),0 30px 60px rgba(61,56,51,.12)}
+.card.paper{background:linear-gradient(180deg,#FFFEF9,#FBF6EB);transform:rotate(-1.2deg);animation:rise .7s cubic-bezier(.2,1.25,.4,1) both}
+@keyframes rise{from{transform:translateY(60px) rotate(2deg) scale(.92);opacity:0}to{transform:rotate(-1.2deg)}}
+.slot{position:relative;width:100%}
+.card .tape{position:absolute;top:-14px;width:96px;height:28px;opacity:.85;border-radius:3px;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 7px,transparent 7px 14px)}
+.card .q{margin-top:16px;font-size:clamp(26px,7.6vw,32px);font-weight:800;line-height:1.35;word-break:keep-all}
+.card .ch{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:18px}
+.card .ch span{padding:10px 16px;border-radius:16px;background:#F3EEE5;font-weight:800;box-shadow:inset 0 -3px 0 #E5DCCD}
+.card .ch em{font-style:normal;font-weight:800;font-size:13px;color:#B4ABA0}
+.card .s{margin-top:20px;padding-top:16px;border-top:1.5px dashed #E5DCCD;font-family:Gaegu,cursive;font-weight:700;font-size:22px;color:#736B63;letter-spacing:0}
+.acts{margin-top:22px}
+.btn svg{flex:none}
+.btn{box-shadow:0 4px 0 #1F1B18}
+.btn.sub{box-shadow:0 4px 0 #DDD3C4}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1F1B18}
+.btn.sub:active{box-shadow:0 1px 0 #DDD3C4}
+/* 기프티콘: 금빛 쿠폰 + 꽃가루 + 움직이는 시계 */
+.ticket{width:100%;max-width:360px;border-radius:26px;filter:drop-shadow(0 22px 40px rgba(201,150,20,.32));animation:rise .7s cubic-bezier(.2,1.25,.4,1) both;--rt:0deg}
+.t-top{position:relative;padding:30px 20px 24px;border-radius:26px 26px 0 0;text-align:center;
+  background:radial-gradient(120% 90% at 50% 0%,#FFE48A,#FFC21F 70%,#F2A900);color:#5A3E00}
+.t-top small{display:block;margin-top:14px;font-size:16px;font-weight:800;opacity:.75}
+.t-top .q{font-size:34px;font-weight:900;letter-spacing:-.03em;margin-top:2px}
+.t-cut{height:22px;background:radial-gradient(circle at 0 50%,transparent 11px,#FFFDF6 12px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 11px,#FFFDF6 12px) right/51% 100% no-repeat;position:relative}
+.t-cut::after{content:'';position:absolute;left:18px;right:18px;top:50%;border-top:2px dashed #EADFC7}
+.t-bot{padding:10px 20px 24px;border-radius:0 0 26px 26px;background:#FFFDF6;text-align:center}
+.t-bot>b{display:block;font-size:17px;color:#7A5A10}
+.t-bot p{margin-top:10px;font-size:13px;color:#8F877F}
+.live{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 16px;border-radius:14px;background:#3D3833;color:#FFFDF6;font-size:15px;font-weight:700}
+.live b{font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:0}
+/* 선물 상자(CSS) */
+.box{position:relative;width:96px;height:96px;margin:0 auto;animation:hop 1.2s infinite cubic-bezier(.3,0,.3,1)}
+.box .body{position:absolute;left:10px;right:10px;bottom:0;height:56px;border-radius:10px;background:linear-gradient(90deg,transparent 42%,#F2645A 42% 58%,transparent 58%),linear-gradient(180deg,#FFFDF6,#F3E7CF);box-shadow:inset 0 -6px 0 rgba(0,0,0,.06),0 6px 10px rgba(120,80,0,.25)}
+.box .lid{position:absolute;left:4px;right:4px;top:26px;height:22px;border-radius:8px;z-index:1;background:linear-gradient(90deg,transparent 41%,#E0483E 41% 59%,transparent 59%),linear-gradient(180deg,#FFFFFF,#F6ECD8);box-shadow:0 4px 6px rgba(120,80,0,.2)}
+.box .bow{position:absolute;left:50%;top:6px;width:44px;height:26px;margin-left:-22px;z-index:2;
+  background:radial-gradient(circle at 25% 60%,#F2645A 9px,transparent 10px),radial-gradient(circle at 75% 60%,#F2645A 9px,transparent 10px),radial-gradient(circle at 50% 75%,#C93A31 6px,transparent 7px)}
+@keyframes hop{0%,60%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-10px) rotate(-5deg)}40%{transform:translateY(0) rotate(4deg)}}
+.confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.confetti~.stage{z-index:1}
+.confetti~*,.top{position:relative;z-index:1}
+.confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;opacity:.9;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 .who{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 6px;border-radius:14px;background:#F3EEE5;font-size:14px;font-weight:700}
 .who i{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:12px}
 
