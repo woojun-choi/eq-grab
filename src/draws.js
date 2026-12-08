@@ -20,18 +20,22 @@ export async function loadDeck(url = './questions.json') {
 // ---------- 기프티콘: 하루 딱 하나, start~end 사이에 꼭 나온다.
 // 캡슐에 미리 숨기지 않고, 잡은 순간 정한다.
 const minutes = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
-const today = (d = new Date()) => d.toISOString().slice(0, 10);
+// 한국 시간 기준 날짜. (toISOString은 UTC라 아침 9시 전엔 전날로 나온다.)
+const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export function createGift({ start = GIFT.start, end = GIFT.end, key = GIFT.storageKey } = {}) {
   const load = () => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
   const save = s => localStorage.setItem(key, JSON.stringify(s));
   let s = load();
-  if (s.day !== today()) { s = { day: today(), given: false, forceNext: false, start, end }; save(s); }
+  // 날이 바뀌면 새로 시작. 창의 시각은 그대로 둔다. TV를 밤새 켜 둬도 다음 날 다시 하나가 나온다.
+  const fresh = () => { s = { day: today(), given: false, forceNext: false, start: s.start ?? start, end: s.end ?? end }; save(s); };
+  if (s.day !== today()) fresh();
 
   return {
     get state() { return { ...s }; },
     // 잡을 때마다 부른다. true면 이 캡슐이 기프티콘.
     roll(now = new Date()) {
+      if (s.day !== today(now)) fresh();
       if (s.given) return false;
       if (s.forceNext) return true;
       const t = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
