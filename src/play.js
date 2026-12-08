@@ -110,7 +110,10 @@ function draw() {
   app.classList.toggle('play', ['count', 'pad', 'grab', 'again', 'pop'].includes(v));
 
   // 패드는 누르고 있는 중에 다시 그리면 안 되니 글자만 바꾼다
-  const key = v === 'pad' ? `pad${seat.tries}` : `${v}|${seat?.t}|${st?.queue?.indexOf(id)}|${seat?.state}|${online}|${st?.seats?.filter(Boolean).length}`;
+  // 카드·기프티콘은 한 번만 그린다(남은 시간이 1초마다 와도 다시 그리면 카드가 계속 새로 올라옴)
+  const key = v === 'pad' ? `pad${seat.tries}`
+    : v === 'card' || v === 'gift' ? `${v}|${mine?.sid}|${online}`
+    : `${v}|${v === 'count' ? seat?.t : ''}|${st?.queue?.indexOf(id)}|${seat?.state}|${online}|${st?.seats?.filter(Boolean).length}`;
   if (key === lastKey) { if (v === 'pad') hud(seat); return; }
   lastKey = key;
 
