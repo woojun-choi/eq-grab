@@ -122,7 +122,7 @@ function updatePop(s) {
   const scale = 1 + Math.min(k * 1.6, 1) * .9;
   const wob = Math.sin(game.t * 40) * .12 * k;
   c.mesh.scale.setScalar(scale);
-  const x = s.claw.x + wob, y = CLAW.topY - .98 - k * .6, z = s.claw.z + k * 1.8;
+  const x = s.claw.x + wob, y = CLAW.topY - CLAW.holdY - k * .6, z = s.claw.z + k * 1.8;
   caps.moveHeld(c, x, y, z);
   if (p.timer <= 0) {
     burst(stage.scene, c.mesh.position.clone(), p.isGift);

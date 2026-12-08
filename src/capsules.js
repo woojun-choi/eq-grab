@@ -6,6 +6,7 @@ import { BOX, CAPSULE } from './config.js';
 const { W, H, D } = BOX;
 const { R } = CAPSULE;
 const CREAM = '#FFFDF6';
+const MAXV = 7;   // 캡슐 최고 속도(아래로 떨어질 땐 충분, 옆·위로 튀는 건 막음)
 
 function capTexture(kind, color) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
@@ -35,12 +36,13 @@ export async function createCapsules(scene) {
 
   // 고정 벽 (두께 1, 안쪽 면이 상자 안쪽에 맞게)
   const fixed = (hx, hy, hz, x, y, z) => world.createCollider(
-    RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z).setFriction(.5).setRestitution(.2));
+    RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z).setFriction(.5).setRestitution(.05));
   fixed(W / 2 + 1, .5, D / 2 + 1, 0, -.5, -D / 2);         // 바닥
   fixed(.5, H, D / 2 + 1, -W / 2 - .5, H / 2, -D / 2);      // 왼쪽
   fixed(.5, H, D / 2 + 1, W / 2 + .5, H / 2, -D / 2);       // 오른쪽
   fixed(W / 2 + 1, H, .5, 0, H / 2, -D - .5);               // 뒤
   fixed(W / 2 + 1, H, .5, 0, H / 2, .5);                    // 앞 (보이지 않는 유리)
+  fixed(W / 2 + 1, .5, D / 2 + 1, 0, H + .5, -D / 2);       // 천장: 위로 튀어 화면 밖으로 나가지 않게
 
   const sphere = new THREE.SphereGeometry(R, 40, 28);
   const mats = new Map();
@@ -57,8 +59,8 @@ export async function createCapsules(scene) {
   function spawn(x, y, z, kind = pick(CAPSULE.KINDS), color = pick(CAPSULE.COLORS)) {
     const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x, y, z)
       .setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6)))
-      .setLinearDamping(.15).setAngularDamping(.4).setCcdEnabled(true));
-    world.createCollider(RAPIER.ColliderDesc.ball(R).setFriction(.45).setRestitution(.32).setDensity(1), body);
+      .setLinearDamping(.35).setAngularDamping(.9).setCcdEnabled(true));
+    world.createCollider(RAPIER.ColliderDesc.ball(R).setFriction(.5).setRestitution(.08).setDensity(1), body);
     const mesh = new THREE.Mesh(sphere, material(kind, color));
     mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
     const cap = { body, mesh, kind, color, held: false };
@@ -98,7 +100,7 @@ export async function createCapsules(scene) {
   function release(cap) {
     cap.held = false;
     cap.body.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
-    cap.body.setLinvel({ x: (Math.random() - .5) * 1.2, y: -1, z: (Math.random() - .5) * .8 }, true);
+    cap.body.setLinvel({ x: (Math.random() - .5) * .6, y: -.5, z: (Math.random() - .5) * .4 }, true);
   }
 
   // 집게 머리: 더미를 밀어내는 운동학 공
@@ -138,6 +140,13 @@ export async function createCapsules(scene) {
     clock += dt;
     for (let i = queue.length - 1; i >= 0; i--) { queue[i] -= dt; if (queue[i] <= 0) { queue.splice(i, 1); dropOne(); } }
     world.step();
+    // 집게·든 캡슐에 밀려 총알처럼 튀지 않게 속도 상한
+    for (const c of list) {
+      if (c.held) continue;
+      const v = c.body.linvel(), s = Math.hypot(v.x, v.y, v.z);
+      if (s > MAXV) c.body.setLinvel({ x: v.x / s * MAXV, y: v.y / s * MAXV, z: v.z / s * MAXV }, true);
+      if (v.y > 3) c.body.setLinvel({ x: v.x, y: 3, z: v.z }, true);
+    }
     for (const c of list) sync(c);
     // 상자 밖으로 튄 캡슐은 다시 위로
     for (const c of list) { const p = c.body.translation(); if (p.y < -2 || Math.abs(p.x) > W / 2 + 1) c.body.setTranslation({ x: 0, y: H - 1, z: -D / 2 }, true); }
