@@ -2,7 +2,6 @@
 // 폰은 입력만 보내고, 화면은 큰 화면이 보내는 state를 따라 그린다.
 import { ROOM, phoneId, phoneNet, onConnection } from './net.js';
 import { APP_LINKS, TRIES } from './config.js';
-import qrcode from '../vendor/qrcode.js';
 import { withSubject, DEFAULT_NAME } from './text.js';
 import { sound } from './sound.js';
 import { preload3d, mountPad3d } from './pad3d.js';
@@ -47,7 +46,6 @@ const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel'
 const isAndroid = /Android/i.test(ua);
 const inKakao = /KAKAOTALK/i.test(ua);
 const appURL = isIOS ? APP_LINKS.ios : `${APP_LINKS.android}/?utm_source=exhibit`;
-const goAppURL = new URL('play.html?go=app', location.href).href.split('#')[0];
 
 // ---------- 연결
 onConnection(ok => { online = ok; draw(); });
@@ -165,34 +163,36 @@ function draw() {
     showBand();
   } else if (v === 'card') {
     const r = mine.result;
-    app.innerHTML = `${top}<div class="mid" style="justify-content:flex-start;padding-top:24px">
-      <div class="card"><div class="tape" style="left:24px;background-color:#FFD34A;transform:rotate(-6deg)"></div><div class="tape" style="right:24px;background-color:#FF9B73;transform:rotate(5deg)"></div>
+    const ch = r.choices ? `<div class="ch"><span>${esc(r.choices[0])}</span><em>vs</em><span>${esc(r.choices[1] ?? '')}</span></div>` : '';
+    app.innerHTML = `${top}<div class="mid stage">
+      <div class="slot"><div class="card paper"><div class="tape" style="left:22px;background-color:#FFD34A;transform:rotate(-7deg)"></div><div class="tape" style="right:22px;background-color:#FF9B73;transform:rotate(6deg)"></div>
         <span class="who"><i style="background:${mine.color}">${mine.n}</i>${esc(withSubject(mine.name))} 뽑은 질문</span>
-        <div class="q">${esc(r.text)}</div>${r.choices ? `<div class="ch">${r.choices.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}
-        <div class="s">오늘 저녁, 가족에게 물어보세요</div></div></div>
-      <div class="col" style="margin-top:18px"><button class="btn" id="share">가족 단톡방에 이미지로 보내기</button>
-        <button class="btn sub" id="save">이미지 저장</button></div><div class="spacer"></div>${turnBack}`;
+        <div class="q">${esc(r.text)}</div>${ch}
+        <div class="s">오늘 저녁, 가족에게 물어보세요</div></div></div></div>
+      <div class="col acts"><button class="btn" id="share">${icon.share}가족 단톡방에 이미지로 보내기</button>
+        <button class="btn sub" id="save">${icon.save}이미지 저장</button></div><div class="spacer"></div>${turnBack}`;
     document.getElementById('share').onclick = () => shareCard(r, mine);
     document.getElementById('save').onclick = () => saveCard(r, mine);
     showBand();
   } else if (v === 'gift') {
     const at = mine.at.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    app.innerHTML = `${top}<div class="mid"><div class="card gift"><div style="font-size:72px">🎁</div>
-        <div class="q">오늘 단 하나,<br>기프티콘 당첨!</div>
-        <p style="margin-top:12px;color:#7A5A10;font-weight:700">부스 스태프에게 이 화면을 보여 주세요</p>
-        <p style="margin-top:6px;font-size:14px">당첨 ${at} · 지금 <b id="clock"></b></p></div></div>
+    const bits = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${['#FFC21F', '#F2645A', '#3F8EF0', '#6CC28C', '#FF9B73'][i % 5]};animation-delay:${(i * .23) % 3}s;animation-duration:${2.6 + (i % 4) * .5}s"></i>`).join('');
+    app.innerHTML = `${top}<div class="confetti" aria-hidden="true">${bits}</div><div class="mid stage">
+      <div class="ticket"><div class="t-top"><div class="box"><span class="lid"></span><span class="body"></span><span class="bow"></span></div>
+          <small>오늘 단 하나</small><div class="q">기프티콘 당첨!</div></div>
+        <div class="t-cut"></div>
+        <div class="t-bot"><b>부스 스태프에게 이 화면을 보여 주세요</b>
+          <div class="live">당첨 <b>${at}</b></div></div></div></div>
       <div class="spacer"></div>${turnBack}`;
-    tickClock();
     showBand();
   }
 }
 
-// 기프티콘 화면의 움직이는 시계: 캡처한 화면을 다시 쓰는 걸 막는다
-function tickClock() {
-  const el = document.getElementById('clock'); if (!el) return;
-  el.textContent = new Date().toLocaleTimeString('ko-KR');
-  setTimeout(tickClock, 1000);
-}
+const icon = {
+  share: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg>',
+  save: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M4 19.5h16"/></svg>',
+};
+
 
 // ---------- 패드
 function hud(seat) {
@@ -259,7 +259,7 @@ function hideBand() { band.hidden = true; document.documentElement.style.setProp
 
 // ---------- 카드 이미지 (세로 1080×1350, 단톡방용)
 function logo(size, cls = '') {
-  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="12" fill="#FFF1EC"/><path d="M10 22 24 10l14 12v14a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#F2645A"/><path d="M24 33s-6-3.6-6-7.6a3.3 3.3 0 0 1 6-1.9 3.3 3.3 0 0 1 6 1.9c0 4-6 7.6-6 7.6z" fill="#FFFDF6"/></svg>`;
+  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 560 560"><rect width="560" height="560" rx="124" fill="#FFF5EA"/><path d="M280 105 455 238V405H235L158 470V405H105V238ZM368 133H392V200H368Z" fill="#FF5A55" stroke="#FF5A55" stroke-width="20" stroke-linejoin="round"/><path d="M280 368C246 342 211 320 211 291 211 268 228 255 246 255 262 255 274 264 280 276 286 264 298 255 314 255 332 255 349 268 349 291 349 320 314 342 280 368Z" fill="#FFF5EA"/></svg>`;
 }
 function wrap(ctx, text, maxW) {
   const lines = []; let line = '';
@@ -275,7 +275,7 @@ function wrap(ctx, text, maxW) {
 }
 async function cardBlob(r, m) {
   // 글꼴 파일이 글자 조각으로 나뉘어 있어서, 카드에 쓸 글자를 미리 불러 둔다.
-  const all = `오늘의 질문 ${withSubject(m.name)} 뽑은 질문 ${r.text} ${(r.choices || []).join(' vs ')} 응답하라 앱에서 이어 가요`;
+  const all = `오늘의 질문 0123456789. ${withSubject(m.name)} 뽑은 질문 ${r.text} ${(r.choices || []).join(' vs ')} 응답하라 매일 가족에게 질문 하나, 다 같이 답하면 열려요`;
   await Promise.all([
     document.fonts.load(`800 76px 'Pretendard Variable'`, all),
     document.fonts.load(`700 46px Gaegu`, '오늘 저녁, 가족에게 물어보세요'),
@@ -284,35 +284,65 @@ async function cardBlob(r, m) {
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
   const F = `'Pretendard Variable', Pretendard, sans-serif`, G = `Gaegu, cursive`;
-  x.fillStyle = '#F4F0E8'; x.fillRect(0, 0, W, H);
-  // 카드
-  x.save(); x.shadowColor = 'rgba(61,56,51,.18)'; x.shadowBlur = 50; x.shadowOffsetY = 20;
-  x.fillStyle = '#FFFDF6'; x.beginPath(); x.roundRect(80, 170, W - 160, 860, 48); x.fill(); x.restore();
-  const tape = (tx, rot, col) => { x.save(); x.translate(tx, 170); x.rotate(rot); x.globalAlpha = .85; x.fillStyle = col; x.fillRect(-90, -24, 180, 48); x.restore(); };
-  tape(260, -.1, '#FFD34A'); tape(W - 260, .09, '#FF9B73');
-  // 머리
+  // 바탕: 따뜻한 종이 + 아주 옅은 점무늬
+  x.fillStyle = '#F4EFE6'; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(160,142,125,.13)';
+  for (let yy = 30; yy < H; yy += 40) for (let xx = 30 + (yy / 40 % 2) * 20; xx < W; xx += 40) { x.beginPath(); x.arc(xx, yy, 2.2, 0, 7); x.fill(); }
+  // 머리: 로고 + 오늘의 질문 + 날짜
   const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(logo(48).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
   await img.decode().catch(() => {});
-  x.drawImage(img, 80, 60, 72, 72);
-  x.fillStyle = '#3D3833'; x.font = `800 44px ${F}`; x.textBaseline = 'middle'; x.fillText('오늘의 질문', 170, 96);
+  x.drawImage(img, 80, 66, 68, 68);
+  x.textBaseline = 'middle'; x.fillStyle = '#3D3833'; x.font = `800 42px ${F}`; x.fillText('오늘의 질문', 166, 100);
+  const d = new Date(); x.textAlign = 'right'; x.font = `700 30px ${F}`; x.fillStyle = '#8F877F';
+  x.fillText(`${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`, W - 80, 100);
+  // 카드(살짝 기울인 종이 쪽지)
+  // 긴 질문은 글자를 줄여 카드가 아래 띠를 덮지 않게
+  let qs = 80; x.font = `800 ${qs}px ${F}`;
+  let lines = wrap(x, r.text, W - 180 - 160);
+  if (lines.length > 3) { qs = 62; x.font = `800 ${qs}px ${F}`; lines = wrap(x, r.text, W - 180 - 140); }
+  lines = lines.slice(0, 5);
+  const lh = qs * 1.32, cx0 = 90, cw = W - 180, chh = 400 + lines.length * lh + (r.choices ? 130 : 0);
+  const cy0 = 170 + Math.max(30, (1050 - 170 - chh) / 2);
+  x.save(); x.translate(W / 2, cy0 + chh / 2); x.rotate(-.018); x.translate(-W / 2, -(cy0 + chh / 2));
+  x.save(); x.shadowColor = 'rgba(61,56,51,.16)'; x.shadowBlur = 60; x.shadowOffsetY = 28;
+  const pg = x.createLinearGradient(0, cy0, 0, cy0 + chh); pg.addColorStop(0, '#FFFEF9'); pg.addColorStop(1, '#FBF5E9');
+  x.fillStyle = pg; x.beginPath(); x.roundRect(cx0, cy0, cw, chh, 48); x.fill(); x.restore();
+  x.strokeStyle = 'rgba(160,142,125,.25)'; x.lineWidth = 3; x.beginPath(); x.roundRect(cx0, cy0, cw, chh, 48); x.stroke();
+  const tape = (tx, rot, col) => { x.save(); x.translate(tx, cy0); x.rotate(rot); x.globalAlpha = .88; x.fillStyle = col; x.beginPath(); x.roundRect(-95, -26, 190, 52, 6); x.fill();
+    x.globalAlpha = .3; x.fillStyle = '#fff'; for (let k = -95; k < 95; k += 28) { x.beginPath(); x.moveTo(k, 26); x.lineTo(k + 14, 26); x.lineTo(k + 40, -26); x.lineTo(k + 26, -26); x.fill(); } x.restore(); };
+  tape(cx0 + 150, -.12, '#FFD34A'); tape(cx0 + cw - 150, .1, '#FF9B73');
+  // 뽑은 사람 칩(자리 색 번호)
+  x.textAlign = 'left'; x.font = `800 32px ${F}`;
+  const who = `${withSubject(m.name)} 뽑은 질문`, ww = x.measureText(who).width, chipW = ww + 110, chipX = W / 2 - chipW / 2, chipY = cy0 + 96;
+  x.fillStyle = '#F3EEE5'; x.beginPath(); x.roundRect(chipX, chipY - 32, chipW, 64, 32); x.fill();
+  x.fillStyle = m.color; x.beginPath(); x.arc(chipX + 38, chipY, 22, 0, 7); x.fill();
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `800 26px ${F}`; x.fillText(String(m.n), chipX + 38, chipY + 1);
+  x.fillStyle = '#3D3833'; x.textAlign = 'left'; x.font = `800 32px ${F}`; x.fillText(who, chipX + 76, chipY + 1);
   // 질문
-  x.textAlign = 'center'; x.font = `700 32px ${F}`; x.fillStyle = '#8F877F';
-  x.fillText(`${withSubject(m.name)} 뽑은 질문`, W / 2, 290);
-  x.font = `800 76px ${F}`; x.fillStyle = '#3D3833';
-  const lines = wrap(x, r.text, W - 320).slice(0, 5);
-  const lh = 100, y0 = 600 - (lines.length - 1) * lh / 2;
+  x.textAlign = 'center'; x.font = `800 ${qs}px ${F}`; x.fillStyle = '#3D3833';
+  const y0 = cy0 + 200 + lh / 2;
   lines.forEach((l, i) => x.fillText(l, W / 2, y0 + i * lh));
-  if (r.choices) { x.font = `700 40px ${F}`; x.fillStyle = '#736B63'; x.fillText(r.choices.join('   vs   '), W / 2, y0 + lines.length * lh + 10); }
-  x.font = `700 46px ${G}`; x.fillStyle = '#736B63'; x.fillText('오늘 저녁, 가족에게 물어보세요', W / 2, 950);
-  // 아래: 앱 QR
-  const q = qrcode(0, 'M'); q.addData(goAppURL); q.make();
-  const n = q.getModuleCount(), qs = 200, cell = qs / n, qx = 110, qy = 1090;
-  x.fillStyle = '#fff'; x.beginPath(); x.roundRect(qx - 16, qy - 16, qs + 32, qs + 32, 20); x.fill();
-  x.fillStyle = '#3D3833';
-  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j)) x.fillRect(qx + j * cell, qy + i * cell, cell + .5, cell + .5);
-  x.textAlign = 'left'; x.fillStyle = '#3D3833'; x.font = `800 44px ${F}`; x.fillText('응답하라', 370, 1150);
-  x.font = `600 32px ${F}`; x.fillStyle = '#736B63';
-  x.fillText('매일 가족에게 질문 하나,', 370, 1210); x.fillText('다 같이 답하면 열려요', 370, 1255);
+  if (r.choices) {
+    x.font = `800 40px ${F}`;
+    const [a, b] = r.choices, aw = x.measureText(a).width + 64, bw = x.measureText(b ?? '').width + 64, gap = 90, cy = y0 + lines.length * lh + 30;
+    const ax = W / 2 - gap / 2 - aw, bx = W / 2 + gap / 2;
+    [[a, ax, aw], [b, bx, bw]].forEach(([t, px, pw]) => { x.fillStyle = '#E5DCCD'; x.beginPath(); x.roundRect(px, cy - 36, pw, 80, 24); x.fill();
+      x.fillStyle = '#F3EEE5'; x.beginPath(); x.roundRect(px, cy - 40, pw, 76, 24); x.fill(); x.fillStyle = '#3D3833'; x.fillText(t ?? '', px + pw / 2, cy - 1); });
+    x.font = `800 28px ${F}`; x.fillStyle = '#B4ABA0'; x.fillText('vs', W / 2, cy);
+  }
+  // 점선 + 손글씨
+  x.setLineDash([12, 12]); x.strokeStyle = '#E5DCCD'; x.lineWidth = 3; x.beginPath(); x.moveTo(cx0 + 80, cy0 + chh - 130); x.lineTo(cx0 + cw - 80, cy0 + chh - 130); x.stroke(); x.setLineDash([]);
+  x.font = `700 48px ${G}`; x.fillStyle = '#736B63'; x.fillText('오늘 저녁, 가족에게 물어보세요', W / 2, cy0 + chh - 66);
+  x.restore();
+  // 아래: 앱 받기 띠(어두운 판 + QR)
+  const by = 1090, bh = 200;
+  x.fillStyle = '#3D3833'; x.beginPath(); x.roundRect(80, by, W - 160, bh, 40); x.fill();
+  // 앱 아이콘(QR 대신): 큼직하게 + 이름 + 한 줄 소개
+  const ic = 150, ix = 125, iy = by + 25;
+  x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 16; x.shadowOffsetY = 6; x.drawImage(img, ix, iy, ic, ic); x.restore();
+  x.textAlign = 'left'; x.fillStyle = '#FFFDF6'; x.font = `800 48px ${F}`; x.fillText('응답하라', ix + ic + 44, by + 78);
+  x.font = `600 30px ${F}`; x.fillStyle = '#D9D2C6';
+  x.fillText('매일 가족에게 질문 하나,', ix + ic + 44, by + 128); x.fillText('다 같이 답하면 열려요', ix + ic + 44, by + 166);
   return new Promise(res => c.toBlob(res, 'image/png'));
 }
 async function shareCard(r, m) {
