@@ -43,6 +43,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F4F0E8}
 .card .q{margin:22px 0 0;font-size:62px;font-weight:800;line-height:1.28;letter-spacing:-.035em;word-break:keep-all}
 .card.two .q{font-size:52px}
 .card .ch{display:flex;justify-content:center;gap:16px;margin-top:22px}
+.card .note{margin-top:10px;font-size:26px;font-weight:700;color:#8F877F}
+.card .how{display:inline-block;margin-top:22px;padding:10px 28px;border-radius:999px;font-size:28px;font-weight:800}
+.card .how.photo{background:#FFF1C7;color:#9A6A00}.card .how.voice{background:#FFE3DE;color:#D9443F}
 .card .ch span{padding:10px 26px;border-radius:20px;background:#F6F2EA;font-size:30px;font-weight:700}
 .card .s{margin-top:20px;font-family:Gaegu,cursive;font-weight:700;font-size:34px;color:#736B63;letter-spacing:0}
 .card.gift{background:linear-gradient(180deg,#FFF8E1,#FFFDF6);box-shadow:0 30px 80px rgba(201,150,20,.35),0 0 0 3px #FFC21F}

@@ -100,6 +100,9 @@ input.name::placeholder{color:#B4ABA0;font-weight:500}
 .card .q{margin-top:16px;font-size:clamp(26px,7.6vw,32px);font-weight:800;line-height:1.35;word-break:keep-all}
 .card .ch{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:18px}
 .card .ch span{padding:10px 16px;border-radius:16px;background:#F3EEE5;font-weight:800;box-shadow:inset 0 -3px 0 #E5DCCD}
+.card .note{margin-top:4px;font-size:14px;font-weight:700;color:#8F877F}
+.card .how{display:inline-block;margin-top:2px;padding:8px 16px;border-radius:999px;font-weight:800;font-size:15px}
+.card .how.photo{background:#FFF1C7;color:#9A6A00}.card .how.voice{background:#FFE3DE;color:#D9443F}
 .card .ch em{font-style:normal;font-weight:800;font-size:13px;color:#B4ABA0}
 .card .s{margin-top:20px;padding-top:16px;border-top:1.5px dashed #E5DCCD;font-family:Gaegu,cursive;font-weight:700;font-size:22px;color:#736B63;letter-spacing:0}
 .acts{margin-top:22px}

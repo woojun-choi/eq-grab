@@ -249,8 +249,9 @@ function render() {
     const tapes = `<div class="tape" style="left:56px;background-color:#FFD34A;transform:rotate(-6deg)"></div><div class="tape" style="right:56px;background-color:#FF9B73;transform:rotate(5deg)"></div>`;
     if (p.isGift) return `<div class="card gift ${two ? 'two' : ''}" style="left:${cx}px">${tapes}${who}
       <div class="q"><span class="big">🎁</span><br>오늘 단 하나,<br>기프티콘 당첨!</div><div class="s">부스 스태프에게 폰 화면을 보여 주세요</div></div>`;
-    const ch = p.q.choices ? `<div class="ch">${p.q.choices.map(c => `<span>${c}</span>`).join('')}</div>` : '';
-    return `<div class="card ${two ? 'two' : ''}" style="left:${cx}px">${tapes}${who}<div class="q">${p.q.text}</div>${ch}<div class="s">오늘 저녁, 가족에게 물어보세요</div></div>`;
+    const how = { photo: '📷 사진으로 답해요', voice: '🎙️ 목소리로 답해요' }[p.q.type];
+    const ch = p.q.choices ? `<div class="ch">${p.q.choices.map(c => `<span>${c}</span>`).join('')}</div>` : how ? `<div class="how ${p.q.type}">${how}</div>` : '';
+    return `<div class="card ${two ? 'two' : ''}" style="left:${cx}px">${tapes}${who}<div class="q">${p.q.text}</div>${p.q.note ? `<div class="note">${p.q.note}</div>` : ''}${ch}<div class="s">오늘 저녁, 가족에게 물어보세요</div></div>`;
   }).join('');
   // 카드가 이미 그려진 것은 다시 튀지 않게
   for (const el of $('cards').children) if (cardSeen.has(el.textContent)) el.style.animation = 'none'; else { cardSeen.add(el.textContent); setTimeout(() => sound.play('card'), 350); }
@@ -348,7 +349,7 @@ function publish() {
     phase: phaseOf(),
     seats: seats.map(s => {
       const p = s.player; if (!p) return null;
-      const r = p.state === 'done' ? (p.isGift ? { gift: true } : { text: p.q.text, choices: p.q.choices || null }) : null;
+      const r = p.state === 'done' ? (p.isGift ? { gift: true } : { text: p.q.text, choices: p.q.choices || null, type: p.q.type || null, note: p.q.note || null }) : null;
       return { id: p.id, sid: p.sid, name: p.name, color: s.color, n: s.i + 1, state: p.state, tries: p.tries, t: Math.max(0, Math.ceil(p.timer)), result: r };
     }),
     queue: queueIds(), given: !!gift.state.given,
