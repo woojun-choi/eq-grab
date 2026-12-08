@@ -37,7 +37,7 @@ let mine = null;                     // 이번에 받은 결과 {result | out, n
 let g = Number(sessionStorage.getItem('eqgrab.g') || 0);
 let name = localStorage.getItem('eqgrab.name') || '';
 let lastKey = '', lastSeatState = '', lastT = null;
-let skipRound = null;                 // 카드 보다가 다시 줄 선 판: 그 판 자리는 무시
+let skipSid = null;                   // 카드 보다가 다시 줄 선 경우: 끝난 그 자리(sid)는 무시
 
 const ua = navigator.userAgent;
 const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -61,9 +61,9 @@ async function doJoin() {
   name = v; localStorage.setItem('eqgrab.name', v);
   mine = null; joined = true; sessionStorage.setItem('eqgrab.joined', ROOM);
   const seatNow = st?.seats?.find(s => s && s.id === id);
-  skipRound = seatNow && ['done', 'out'].includes(seatNow.state) ? st.round : null;
+  skipSid = seatNow && ['done', 'out'].includes(seatNow.state) ? seatNow.sid : null;
   hideBand(); buzz(30);
-  await phoneNet.join(id, v || DEFAULT_NAME, skipRound);
+  await phoneNet.join(id, v || DEFAULT_NAME, skipSid);
   draw();
 }
 function leave() { joined = false; sessionStorage.removeItem('eqgrab.joined'); phoneNet.leave(id); draw(); }
@@ -71,16 +71,15 @@ function leave() { joined = false; sessionStorage.removeItem('eqgrab.joined'); p
 // ---------- 지금 보여 줄 화면 정하기
 function current() {
   let seat = st?.seats?.find(s => s && s.id === id) || null;
-  if (seat && skipRound === st.round && ['done', 'out'].includes(seat.state)) seat = null;
+  if (seat && skipSid === seat.sid && ['done', 'out'].includes(seat.state)) seat = null;
   if (seat) {
     if (seat.state === 'done' && seat.result) {
-      if (!mine || mine.round !== st.round) mine = { result: seat.result, name: seat.name, n: seat.n, color: seat.color, round: st.round, at: new Date() };
+      if (!mine || mine.sid !== seat.sid) mine = { result: seat.result, name: seat.name, n: seat.n, color: seat.color, sid: seat.sid, at: new Date() };
       return { v: seat.result.gift ? 'gift' : 'card', seat };
     }
-    if (seat.state === 'out') { if (!mine || mine.round !== st.round) mine = { out: true, round: st.round }; return { v: 'out', seat }; }
-    if (st.phase === 'count') return { v: 'count', seat };
-    if (st.phase === 'play') return { v: { play: 'pad', grab: 'grab', pop: 'pop', again: 'again' }[seat.state] || 'grab', seat };
-    return { v: 'seated', seat };
+    if (seat.state === 'out') { if (!mine || mine.sid !== seat.sid) mine = { out: true, sid: seat.sid }; return { v: 'out', seat }; }
+    if (seat.state === 'count') return { v: 'count', seat };
+    return { v: { play: 'pad', grab: 'grab', pop: 'pop', again: 'again' }[seat.state] || 'grab', seat };
   }
   if (joined) return { v: 'queue' };
   if (mine) return { v: mine.out ? 'out' : mine.result.gift ? 'gift' : 'card' };
@@ -96,7 +95,7 @@ function draw() {
   // 진동: 자리 상태가 바뀔 때
   const ss = v + (seat?.state || '');
   if (ss !== lastSeatState) {
-    if (v === 'seated') ping('join', [40, 60, 40]);
+    if (v === 'count') ping('join', [40, 60, 40]);
     if (v === 'pad') ping('go', 60);
     if (v === 'pop') ping('catch', [30, 30, 30, 30, 30, 30, 200]);   // 잡았다! 두근두근
     if (v === 'again') ping('empty', [60, 60, 60]);
@@ -105,13 +104,17 @@ function draw() {
     if (v === 'gift') ping('gift', [100, 60, 100, 60, 400]);
     lastSeatState = ss;
   }
-  if (v === 'count' && st.t !== lastT) { ping('tick', 40); lastT = st.t; }
+  if (v === 'count' && seat.t !== lastT) { ping('tick', 40); lastT = seat.t; }
+  // 게임 중 화면(3·2·1~펑)은 가로로 든 채로 보도록 가로 배치
+  app.classList.toggle('play', ['count', 'pad', 'grab', 'again', 'pop'].includes(v));
 
   // 패드는 누르고 있는 중에 다시 그리면 안 되니 글자만 바꾼다
-  const key = v === 'pad' ? `pad${seat.tries}` : `${v}|${st?.t}|${st?.queue?.indexOf(id)}|${seat?.state}|${online}|${st?.phase}`;
+  const key = v === 'pad' ? `pad${seat.tries}` : `${v}|${seat?.t}|${st?.queue?.indexOf(id)}|${seat?.state}|${online}|${st?.seats?.filter(Boolean).length}`;
   if (key === lastKey) { if (v === 'pad') hud(seat); return; }
   lastKey = key;
 
+  // 카드·기프티콘인데 폰이 아직 가로면 세로로 돌리라고 덮어 둔다 (CSS가 가로일 때만 보여 줌)
+  const turnBack = `<div class="turnback"><span class="rot back">📱</span><h1>폰을 세로로 돌려 주세요</h1><p>질문 카드가 나왔어요</p></div>`;
   const top = `<div class="top">${logo(30)}<div>오늘의 질문 뽑기<small>가족에게 물어볼 질문 하나</small></div>
     ${online ? '' : '<span style="margin-left:auto;font-size:13px;color:#F2645A">연결 중…</span>'}</div>`;
 
@@ -119,9 +122,9 @@ function draw() {
     const wait = (st?.queue?.length || 0) + (st?.seats?.filter(Boolean).length || 0);
     app.innerHTML = `${top}<div class="mid"><div class="cap wobble"></div>
       <h1>폰이 게임 패드가 돼요</h1><p>캡슐을 집으면 TV에<br>오늘 저녁 가족에게 물어볼 질문이 떠요</p></div>
-      <div class="col"><input id="nm" class="name" maxlength="8" placeholder="내 이름 (예: 지민)" value="${esc(name)}" autocomplete="off">
+      <div class="col"><input id="nm" class="name" maxlength="8" placeholder="내 이름" value="${esc(name)}" autocomplete="off">
       <button class="btn" id="go">참여하기</button>
-      <div class="note">${wait ? `지금 ${wait}명이 하고 있거나 기다려요 · ` : ''}아무것도 저장하지 않아요</div></div>`;
+      ${wait ? `<div class="note">지금 ${wait}명이 하고 있거나 기다려요</div>` : ''}</div>`;
     document.getElementById('go').onclick = doJoin;
     document.getElementById('nm').onkeydown = e => { if (e.key === 'Enter') doJoin(); };
   } else if (v === 'queue') {
@@ -130,11 +133,10 @@ function draw() {
       <h1>${pos ? `줄 ${pos}번째예요` : '곧 자리가 나요'}</h1><p>차례가 되면 진동이 울려요<br>그동안 TV에서 다른 가족을 응원해 주세요</p></div>
       <button class="btn sub" id="out">줄에서 나가기</button>`;
     document.getElementById('out').onclick = leave;
-  } else if (v === 'seated') {
-    app.innerHTML = `${top}<div class="mid"><span class="dot" style="background:${seat.color}">${seat.n}</span>
-      <h1>${seat.n}번 집게예요</h1><p>${st.phase === 'join' ? `다른 한 명을 기다려요 · ${st.t}초 뒤 시작` : '곧 시작해요'}</p></div>`;
   } else if (v === 'count') {
-    app.innerHTML = `${top}<div class="mid"><div class="big">${st.t || '시작!'}</div><div class="rot">📱</div><h1>폰을 가로로 들어 주세요</h1></div>`;
+    app.innerHTML = `${top}<div class="mid"><div class="side"><span class="dot" style="background:${seat.color}">${seat.n}</span><h1>${seat.n}번 집게예요</h1></div>
+      <div class="big" style="color:${seat.color}">${seat.t || '시작!'}</div>
+      <div class="side"><div class="rot">📱</div><p><b>폰을 가로로 들어 주세요</b></p></div></div>`;
   } else if (v === 'pad') {
     app.innerHTML = `<div class="hud"><span style="display:flex;align-items:center;gap:8px"><span class="dot" style="width:34px;height:34px;font-size:16px;background:${seat.color}">${seat.n}</span>${esc(seat.name)}
       <span class="tries" id="tries" style="color:${seat.color}"></span></span><span class="sec" id="sec"></span></div>
@@ -144,11 +146,15 @@ function draw() {
       <button class="grab" id="grab" style="background:${seat.color};box-shadow:0 8px 0 rgba(0,0,0,.18)">GRAB</button></div>`;
     bindPad();
     hud(seat);
-  } else if (v === 'grab' || v === 'pop') {
+  } else if (v === 'grab') {
     app.innerHTML = `${top}<div class="mid"><div class="cap wobble" style="background:linear-gradient(180deg,#FFFDF6 0 48%,#A08E7D 48% 51%,${seat.color} 51%)"></div>
-      <h1>${v === 'pop' ? '펑! TV를 봐요' : '집게가 움직여요…'}</h1><p>${v === 'pop' ? '질문이 곧 나와요' : '잡았을까?'}</p></div>`;
+      <div class="side"><h1>집게가 움직여요…</h1><p>잡았을까? TV를 봐요</p></div></div>`;
+  } else if (v === 'pop') {
+    app.innerHTML = `${top}<div class="mid"><div class="cap pop" style="background:linear-gradient(180deg,#FFFDF6 0 48%,#A08E7D 48% 51%,${seat.color} 51%)"></div>
+      <div class="side"><h1>펑! 잡았어요</h1><p>질문 카드가 곧 나와요</p>
+      <div class="turn"><span class="rot back">📱</span><b>이제 폰을 세로로 돌려 주세요</b></div></div></div>`;
   } else if (v === 'again') {
-    app.innerHTML = `${top}<div class="mid"><div class="big" style="font-size:72px">아깝다!</div><h1>한 번 더 할 수 있어요</h1><p>곧 다시 패드가 나와요</p></div>`;
+    app.innerHTML = `${top}<div class="mid"><div class="big" style="font-size:64px;color:${seat.color}">아깝다!</div><div class="side"><h1>한 번 더 할 수 있어요</h1><p>이번엔 꼭 잡혀요 · 곧 패드가 나와요</p></div></div>`;
   } else if (v === 'out') {
     app.innerHTML = `${top}<div class="mid"><div class="big" style="font-size:64px">다음에 또!</div><h1>이번엔 놓쳤어요</h1><p>줄을 다시 서면 또 할 수 있어요</p></div>
       <div class="col"><button class="btn" id="again">다시 줄 서기</button></div><div class="spacer"></div>`;
@@ -162,10 +168,9 @@ function draw() {
         <div class="q">${esc(r.text)}</div>${r.choices ? `<div class="ch">${r.choices.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}
         <div class="s">오늘 저녁, 가족에게 물어보세요</div></div></div>
       <div class="col" style="margin-top:18px"><button class="btn" id="share">가족 단톡방에 이미지로 보내기</button>
-        <button class="btn sub" id="save">이미지 저장</button><button class="btn sub" id="again">다시 줄 서기</button></div><div class="spacer"></div>`;
+        <button class="btn sub" id="save">이미지 저장</button></div><div class="spacer"></div>${turnBack}`;
     document.getElementById('share').onclick = () => shareCard(r, mine);
     document.getElementById('save').onclick = () => saveCard(r, mine);
-    document.getElementById('again').onclick = doJoin;
     showBand();
   } else if (v === 'gift') {
     const at = mine.at.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -173,8 +178,7 @@ function draw() {
         <div class="q">오늘 단 하나,<br>기프티콘 당첨!</div>
         <p style="margin-top:12px;color:#7A5A10;font-weight:700">부스 스태프에게 이 화면을 보여 주세요</p>
         <p style="margin-top:6px;font-size:14px">당첨 ${at} · 지금 <b id="clock"></b></p></div></div>
-      <div class="col"><button class="btn sub" id="again">다시 줄 서기</button></div><div class="spacer"></div>`;
-    document.getElementById('again').onclick = doJoin;
+      <div class="spacer"></div>${turnBack}`;
     tickClock();
     showBand();
   }
