@@ -1,5 +1,22 @@
 # eq-grab 인수인계 로그
 
+## 2026-12-08 (2) — 폰 연결 (Firebase) + 폰 패드·카드·공유
+
+**지금 상태**: 폰으로 한 판이 돈다. 실시간 연결은 Supabase 대신 **Firebase Realtime Database, 새 프로젝트 `eq-grab`**(사용자 계정, 무료 Spark, 응답하라 앱 프로젝트와 별개). DB 규칙은 `docs/firebase-rules.json`과 같게 콘솔에 게시돼 있음.
+- `src/net.js`: `grab/{room}/joins/{id}`(줄), `input/{id}`(패드), `state`(큰 화면이 씀). 폰은 `onDisconnect`로 끊기면 줄에서 빠짐.
+- `play.html` + `src/play.js`: 입장(가족 이름) → 줄/자리 → 3·2·1 → 패드(8방향 십자키 + GRAB) → 놓침·한 번 더 → 질문 카드(단톡방 이미지 공유·저장, 다시 줄 서기) / 기프티콘(스태프에게 보여 주기, 움직이는 시계) + 앱 받기 띠(iOS App Store, 안드로이드 홈 화면 추가 안내).
+- 카드 이미지 1080×1350: 질문 + 앱 QR(`play.html?go=app` → 기기 보고 App Store / 웹앱으로 넘김).
+- 큰 화면: 진짜 QR(`play.html?room=…`), 줄 선 폰을 빈자리에 앉힘, 판 끝에 그 판 폰을 줄에서 뺌.
+- 라이브러리: `npm run vendor`가 Firebase·QR을 esbuild로 묶어 `vendor/`에 넣음.
+
+**남은 일**: GitHub Pages 켜기(저장소 Settings → Pages, main / root — 저장소 주인 권한 필요할 수 있음) → 실제 폰으로 시험. 소리·진동 다듬기, 글꼴 로컬로, 진짜 질문 넣기(사용자 12/12), 기프티콘 종류(사용자).
+
+**알아 둘 것**:
+- 시험: `python -m http.server 8123` → TV `screen.html?room=test`, 폰 `play.html?room=test`(같은 PC 브라우저 탭 두 개로도 됨). 다른 폰으로 로컬 시험은 `screen.html?play=http://<PC내부IP>:8123/play.html`로 QR 주소를 바꿈.
+- 시험할 때 쓴 방 `test1`·`test2`의 state가 DB에 남아 있음(무해). 콘솔에서 지워도 됨.
+- 큰 화면 탭이 뒤에 숨어 있으면 브라우저가 화면 갱신을 멈춰 폰에 상태가 안 감. 전시 때는 TV 브라우저를 앞에 띄워 둘 것.
+- 2026-12-08 15시경 시험하다 기프티콘이 한 번 나옴(127.0.0.1:8124 탭의 localStorage). 실제 TV PC에서는 새로 시작되니 상관없음. 진행자 화면(O)의 "기프티콘 다시"로도 초기화 가능.
+
 ## 2026-12-08 — PRD v0.6, 룩 시안, 큰 화면 제작 시작 (키보드판)
 
 **지금 상태**: 새 담당자가 이어받음. 사용자가 레퍼런스 릴스(Lucky Grab 테마 소개)를 보여 주며 방향을 다시 잡음 → `docs/PRD.md` **v0.6**.
