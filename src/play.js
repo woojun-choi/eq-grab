@@ -5,6 +5,7 @@ import { APP_LINKS, TRIES } from './config.js';
 import qrcode from '../vendor/qrcode.js';
 import { withSubject, DEFAULT_NAME } from './text.js';
 import { sound } from './sound.js';
+import { preload3d, mountPad3d } from './pad3d.js';
 
 const id = phoneId();
 const app = document.getElementById('app');
@@ -136,6 +137,7 @@ function draw() {
       <button class="btn sub" id="out">줄에서 나가기</button>`;
     document.getElementById('out').onclick = leave;
   } else if (v === 'count') {
+    preload3d().catch(() => {});
     app.innerHTML = `${top}<div class="mid"><div class="side"><span class="dot" style="background:${seat.color}">${seat.n}</span><h1>${seat.n}번 집게예요</h1></div>
       <div class="big" style="color:${seat.color}">${seat.t || '시작!'}</div>
       <div class="side"><div class="rot">📱</div><p><b>폰을 가로로 들어 주세요</b></p></div></div>`;
@@ -145,6 +147,7 @@ function draw() {
       <div class="pad" style="--c:${seat.color}"><div class="well"><div class="dpad" id="dpad">${crossSVG}</div></div>
       <div class="gwell"><button class="grab" id="grab"><span>GRAB</span></button></div></div>`;
     bindPad();
+    pad3d = null; mountPad3d(app.querySelector('.pad'), seat.color).then(p => { pad3d = p; });
     hud(seat);
   } else if (v === 'grab') {
     app.innerHTML = `${top}<div class="mid"><div class="cap wobble" style="background:linear-gradient(180deg,#FFFDF6 0 48%,#A08E7D 48% 51%,${seat.color} 51%)"></div>
@@ -197,7 +200,7 @@ function hud(seat) {
   if (sec) { sec.textContent = seat.t; sec.className = 'sec' + (seat.t <= 5 ? ' hurry' : ''); }
   if (tr) tr.innerHTML = Array.from({ length: TRIES }, (_, k) => `<span class="${k < seat.tries ? 'used' : ''}"></span>`).join('');
 }
-let dx = 0, dz = 0;
+let dx = 0, dz = 0, pad3d = null;
 function send() { phoneNet.input(id, dx, dz, g, gSid); }
 // 입체 십자키: 옆면(아래로 밀린 같은 모양) + 윗면 + 새긴 화살표
 const crossSVG = (() => {
@@ -217,7 +220,7 @@ function bindPad() {
   const pad = document.getElementById('dpad'), cross = pad.firstElementChild, grab = document.getElementById('grab');
   const setDir = (nx, nz) => {
     if (nx === dx && nz === dz) return;
-    dx = nx; dz = nz; buzz(12); send();
+    dx = nx; dz = nz; buzz(12); send(); pad3d?.dir(dx, dz);
     cross.style.transform = `rotateX(${-dz * 16}deg) rotateY(${dx * 16}deg)`;
     pad.dataset.dir = (dz < 0 ? 'u' : dz > 0 ? 'd' : '') + (dx < 0 ? 'l' : dx > 0 ? 'r' : '');
   };
@@ -232,10 +235,10 @@ function bindPad() {
   pad.onpointermove = e => { if (pad.hasPointerCapture(e.pointerId)) fromPointer(e); };
   pad.onpointerup = pad.onpointercancel = () => setDir(0, 0);
   grab.onpointerdown = e => {
-    e.preventDefault(); grab.classList.add('down');
+    e.preventDefault(); grab.classList.add('down'); pad3d?.press(true);
     g = Date.now(); gSid = current().seat?.sid ?? null; dx = dz = 0; ping('grab', 90); send();
   };
-  grab.onpointerup = grab.onpointercancel = () => grab.classList.remove('down');
+  grab.onpointerup = grab.onpointercancel = () => { grab.classList.remove('down'); pad3d?.press(false); };
 }
 
 // ---------- 앱 받기 띠
