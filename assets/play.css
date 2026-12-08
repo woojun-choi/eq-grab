@@ -29,18 +29,22 @@ input.name::placeholder{color:#B4ABA0;font-weight:500}
 .turn{display:none;align-items:center;gap:10px;margin-top:6px;padding:10px 16px;border-radius:16px;background:#3D3833;color:#FFFDF6;font-size:16px}
 .turn .rot{font-size:30px}
 
-/* 게임 중 화면(3·2·1~펑): 폰을 가로로 든 상태에 맞춘 가로 배치 */
-@media (orientation:landscape){
-  #app.play{padding:max(12px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
-  #app.play .top{font-size:15px}
-  #app.play .top small{display:none}
-  #app.play .top svg{width:24px;height:24px}
-  #app.play .mid{flex-direction:row;gap:clamp(24px,6vw,64px)}
-  #app.play .side{align-items:flex-start;text-align:left}
-  #app.play .big{font-size:min(36vh,140px)}
-  #app.play .cap{width:min(34vh,130px);height:min(34vh,130px)}
-  #app.play .turn{display:flex}
+/* 게임 중 화면(3·2·1~펑)은 늘 가로 배치. 폰이 세로(회전 잠금 포함)면 화면을 통째로 90° 돌려 그린다.
+   → 폰을 옆으로 눕히기만 하면 되고, 가로·세로 잠금을 풀 필요가 없다. --W/--H는 돌린 뒤의 가로·세로 */
+#app.play{--W:100vw;--H:100vh;padding:max(12px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
+@media (orientation:portrait){
+  #app.play{--W:100vh;--H:100vw;position:fixed;top:0;left:100vw;width:100vh;height:100vw;min-height:0;transform-origin:0 0;transform:rotate(90deg);
+    padding:12px max(28px,env(safe-area-inset-bottom)) 12px max(28px,env(safe-area-inset-top))}
 }
+@supports (height:100dvh){@media (orientation:portrait){#app.play{--W:100dvh;width:100dvh}}}
+#app.play .top{font-size:15px}
+#app.play .top small{display:none}
+#app.play .top svg{width:24px;height:24px}
+#app.play .mid{flex-direction:row;gap:clamp(24px,calc(var(--W)*.06),64px)}
+#app.play .side{align-items:flex-start;text-align:left}
+#app.play .big{font-size:min(calc(var(--H)*.36),140px)}
+#app.play .cap{width:min(calc(var(--H)*.34),130px);height:min(calc(var(--H)*.34),130px)}
+#app.play .turn{display:flex}
 /* 카드가 떴는데 폰이 아직 가로면: 세로로 돌리라는 덮개 */
 .turnback{display:none}
 @media (orientation:landscape) and (max-height:500px){
@@ -49,7 +53,7 @@ input.name::placeholder{color:#B4ABA0;font-weight:500}
 }
 
 /* 패드: 가로·세로 다 되게 */
-.pad{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(28px,12vw,140px)}
+.pad{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(28px,calc(var(--W,100vw)*.12),140px)}
 /* 십자키: 점토 같은 십자, 누른 쪽으로 기울어짐 */
 .well{width:min(50vw,50vh,250px);aspect-ratio:1;display:grid;place-items:center}
 .dpad{width:86%;aspect-ratio:1;touch-action:none;perspective:420px}
