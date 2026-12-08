@@ -10,6 +10,7 @@ import { burst, stepConfetti } from './confetti.js';
 import { ROOM, screenNet, onConnection } from './net.js';
 import qrcode from '../vendor/qrcode.js';
 import { withSubject } from './text.js';
+import { sound, motor, bgm } from './sound.js';
 
 const { W, D } = BOX;
 const $ = id => document.getElementById(id);
@@ -26,7 +27,8 @@ const NEUTRAL = '#CFC6B8';
 const seats = SEATS.map((s, i) => {
   const claw = new Claw(stage.scene, caps, NEUTRAL);
   claw.x = i === 0 ? -W / 4 : W / 4;
-  return { i, ...s, claw, player: null };
+  claw.onEvent = e => { if (claw.root.visible && game.phase !== 'attract') sound.play({ close: 'clack', catch: 'catch', drop: 'drop' }[e]); };
+  return { i, ...s, claw, player: null, motor: motor() };
 });
 
 // 글자 층 크기 맞추기
@@ -59,7 +61,7 @@ function join(i, name, id = 'kb' + i) {
   s.claw.auto = { x: s.claw.x, z: -D / 2 };
   if (game.phase === 'attract') { endDemo(); setPhase('join', TIME.join); }
   if (players().length === seats.length) game.timer = Math.min(game.timer, 1.5);
-  render(); popSeat(i);
+  render(); popSeat(i); sound.play('join');
   return true;
 }
 
@@ -88,12 +90,13 @@ function doGrab(s) {
   if (!p || p.state !== 'play') return;
   p.state = 'grab';
   s.claw.disable();
-  s.claw.grab(MISS_CHANCE[p.tries - 1] ?? 0);
+  s.claw.grab(MISS_CHANCE[p.tries - 1] ?? 0, p.tries >= TRIES);
+  sound.play('grab');   // 마지막 기회는 꼭 잡힘
   s.claw.onDone = res => grabbed(s, res);
   render();
 }
 
-function grabbed(s, { cap }) {
+function grabbed(s, { cap, dropped }) {
   const p = s.player;
   if (cap) {
     p.state = 'pop'; p.timer = TIME.pop;
@@ -101,11 +104,12 @@ function grabbed(s, { cap }) {
     p.isGift = gift.roll();
     if (p.isGift) gift.markGiven();
     else { p.q = deck.next(game.usedQ); game.usedQ.push(p.q.id); }
-    p.bubble = null;
+    p.bubble = null; sound.play('wobble');
   } else if (p.tries < TRIES) {
     p.state = 'again'; p.timer = TIME.again; p.bubble = '아깝다! 한 번 더';
+    if (!dropped) sound.play('empty');
   } else {
-    p.state = 'out'; p.bubble = '다음에 또 만나요'; markDone(p);
+    p.state = 'out'; p.bubble = '다음에 또 만나요'; markDone(p); sound.play('out');
   }
   render();
 }
@@ -123,6 +127,7 @@ function updatePop(s, dt) {
   caps.moveHeld(c, x, y, z);
   if (p.timer <= 0) {
     burst(stage.scene, c.mesh.position.clone(), p.isGift);
+    sound.play('pop'); if (p.isGift) setTimeout(() => sound.play('gift'), 250);
     caps.remove(c); p.cap = null;
     caps.pour(1, .1);                                     // 하나 나간 만큼 위에서 채움
     p.state = 'done'; markDone(p);
@@ -199,7 +204,7 @@ function tick(dt) {
   } else if (game.phase === 'join' && game.timer <= 0) {
     setLanes(); caps.pour(14, 1.6); setPhase('count', TIME.count);
   } else if (game.phase === 'count' && game.timer <= 0) {
-    players().forEach(startTry); setPhase('play');
+    players().forEach(startTry); setPhase('play'); sound.play('go');
   } else if (game.phase === 'play') {
     for (const s of players()) {
       const p = s.player;
@@ -216,7 +221,15 @@ function tick(dt) {
       if (game.t - lastDone >= TIME.card) endRound();
     }
   }
-  for (const s of seats) s.claw.update(dt);
+  for (const s of seats) {
+    s.claw.update(dt);
+    // 모터 소리: 움직일 때 웅, 내려가고 올라갈 때 더 높게. 대기 데모는 작게.
+    const c = s.claw, mv = Math.min(Math.hypot(c.vx, c.vz) / CLAW.speed, 1);
+    const lvl = !c.root.visible ? 0 : c.state === 'down' ? .9 : c.state === 'up' ? 1 : mv * .8;
+    s.motor.set(game.phase === 'attract' ? lvl * .35 : lvl, c.state === 'down' ? 1.25 : c.state === 'up' ? 1.45 : 1);
+  }
+  bgm(sound.opts.bgm, game.phase === 'play');
+  $('sound').hidden = sound.ready || !sound.opts.on;
   caps.step(dt);
   stepConfetti(dt);
   if ((game.pubTimer -= dt) <= 0) { game.pubTimer = .25; publish(); }
@@ -250,7 +263,7 @@ function render() {
     return `<div class="card ${two ? 'two' : ''}" style="left:${cx}px">${tapes}${who}<div class="q">${p.q.text}</div>${ch}<div class="s">오늘 저녁, 가족에게 물어보세요</div></div>`;
   }).join('');
   // 카드가 이미 그려진 것은 다시 튀지 않게
-  for (const el of $('cards').children) if (cardSeen.has(el.textContent)) el.style.animation = 'none'; else cardSeen.add(el.textContent);
+  for (const el of $('cards').children) if (cardSeen.has(el.textContent)) el.style.animation = 'none'; else { cardSeen.add(el.textContent); setTimeout(() => sound.play('card'), 350); }
   if (!done.length) cardSeen.clear();
   renderAdmin();
 }
@@ -277,7 +290,7 @@ function renderFloat() {
   const c = game.phase === 'count' ? Math.ceil(game.timer) : game.phase === 'join' ? null : null;
   const label = game.phase === 'count' ? (c > 0 ? String(c) : '') : '';
   if (label !== lastCount) {
-    $('count').textContent = label; $('count').classList.remove('go'); void $('count').offsetWidth; if (label) $('count').classList.add('go');
+    $('count').textContent = label; $('count').classList.remove('go'); void $('count').offsetWidth; if (label) { $('count').classList.add('go'); sound.play('tick'); }
     lastCount = label;
   }
   if (game.phase === 'join') $('joinSub').textContent = `다른 한 명을 기다려요 · ${Math.max(0, Math.ceil(game.timer))}초 뒤 시작`;
@@ -292,6 +305,7 @@ function renderAdmin() {
     폰 주소: <span style="font-size:15px">${playURL}</span><br>
     기프티콘: <b>${g.given ? '나감 (' + new Date(g.at).toLocaleTimeString('ko-KR') + ')' : g.forceNext ? '다음 판에 나옴' : '아직'}</b> · 시간 ${g.start}~${g.end}<br>
     <button data-a="force">다음에 잡는 캡슐을 기프티콘으로</button><button data-a="giftReset">기프티콘 다시 (오늘 처음처럼)</button><br>
+    소리: <button data-a="snd">${sound.opts.on ? '🔊 켜짐' : '🔇 꺼짐'}</button><button data-a="bgm">배경음악 ${sound.opts.bgm ? '켜짐' : '꺼짐'}</button><button data-a="vol-">－</button><b>${Math.round(sound.opts.vol * 10)}</b><button data-a="vol+">＋</button><br>
     <button data-a="start">지금 시작</button><button data-a="end">판 끝내기</button><button data-a="pour">캡슐 와르르</button><br>
     <span style="color:#736B63;font-size:16px"><kbd>1</kbd><kbd>2</kbd> 입장 · 1P <kbd>WASD</kbd>+<kbd>Space</kbd> · 2P <kbd>방향키</kbd>+<kbd>Enter</kbd> · <kbd>O</kbd> 닫기</span>`;
 }
@@ -302,6 +316,9 @@ $('admin').addEventListener('click', e => {
   if (a === 'start' && game.phase === 'join') game.timer = 0;
   if (a === 'end') endRound();
   if (a === 'pour') caps.pour(12, 1.2);
+  if (a === 'snd') sound.set('on', !sound.opts.on);
+  if (a === 'bgm') sound.set('bgm', !sound.opts.bgm);
+  if (a === 'vol-' || a === 'vol+') sound.set('vol', Math.round(Math.max(.1, Math.min(1, sound.opts.vol + (a === 'vol+' ? .1 : -.1))) * 10) / 10);
   render();
 });
 
@@ -360,3 +377,6 @@ requestAnimationFrame(frame);
 
 // 시험용 손잡이 (콘솔에서 window.__grab)
 window.__grab = { game, seats, caps, gift, join, doGrab, endRound, tick };
+
+// ---------- 소리 켜기: 브라우저는 한 번 누르거나 키를 쳐야 소리를 낸다
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => sound.unlock());

@@ -30,7 +30,8 @@ export const TIME = {
 
 // 기회와 놓침
 export const TRIES = 2;
-export const MISS_CHANCE = [0.3, 0.15]; // 잡은 뒤 올라가다 떨어뜨릴 확률 (첫 번째, 두 번째 기회)
+export const MISS_CHANCE = [0.3, 0];    // 잡은 뒤 올라가다 떨어뜨릴 확률 (첫 번째, 두 번째 기회)
+// 마지막 기회는 꼭 잡힌다 (claw.grab의 sure). 첫 번째는 놓칠 수도 있다: 재미 요소.
 
 // 집게
 export const CLAW = {

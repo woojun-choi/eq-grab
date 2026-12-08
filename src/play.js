@@ -4,11 +4,29 @@ import { ROOM, phoneId, phoneNet, onConnection } from './net.js';
 import { APP_LINKS, TRIES } from './config.js';
 import qrcode from '../vendor/qrcode.js';
 import { withSubject, DEFAULT_NAME } from './text.js';
+import { sound } from './sound.js';
 
 const id = phoneId();
 const app = document.getElementById('app');
 const band = document.getElementById('appband');
-const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
+// 진동: 안드로이드는 vibrate. 아이폰은 웹 진동이 막혀 있어서, iOS 18 사파리의
+// "스위치 체크박스를 누르면 톡 진동" 동작을 빌린다. 손가락으로 누르는 순간에만 울린다(GRAB·십자키·참여).
+// 소리는 무음 모드를 따른다(전시장에서 갑자기 폰 소리가 나지 않게).
+function iosTap() {
+  const label = document.createElement('label'), input = document.createElement('input');
+  input.type = 'checkbox'; input.setAttribute('switch', '');
+  label.setAttribute('aria-hidden', 'true'); label.style.display = 'none';
+  label.appendChild(input); document.body.appendChild(label);
+  label.click(); label.remove();
+}
+const buzz = p => {
+  try {
+    if (navigator.vibrate) navigator.vibrate(p);
+    else if (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) iosTap();
+  } catch {}
+};
+const ping = (name, p) => { buzz(p); sound.play(name); };
+for (const ev of ['pointerdown', 'touchend']) addEventListener(ev, () => sound.unlock(), { passive: true });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let st = null;                       // 큰 화면이 보낸 판 상태
@@ -78,14 +96,16 @@ function draw() {
   // 진동: 자리 상태가 바뀔 때
   const ss = v + (seat?.state || '');
   if (ss !== lastSeatState) {
-    if (v === 'seated') buzz([40, 60, 40]);
-    if (v === 'pad') buzz(60);
-    if (v === 'again') buzz([60, 60, 60]);
-    if (v === 'card') buzz([30, 40, 140]);
-    if (v === 'gift') buzz([100, 60, 100, 60, 400]);
+    if (v === 'seated') ping('join', [40, 60, 40]);
+    if (v === 'pad') ping('go', 60);
+    if (v === 'pop') ping('catch', [30, 30, 30, 30, 30, 30, 200]);   // 잡았다! 두근두근
+    if (v === 'again') ping('empty', [60, 60, 60]);
+    if (v === 'out') ping('out', 200);
+    if (v === 'card') ping('card', [30, 40, 140]);
+    if (v === 'gift') ping('gift', [100, 60, 100, 60, 400]);
     lastSeatState = ss;
   }
-  if (v === 'count' && st.t !== lastT) { buzz(40); lastT = st.t; }
+  if (v === 'count' && st.t !== lastT) { ping('tick', 40); lastT = st.t; }
 
   // 패드는 누르고 있는 중에 다시 그리면 안 되니 글자만 바꾼다
   const key = v === 'pad' ? `pad${seat.tries}` : `${v}|${st?.t}|${st?.queue?.indexOf(id)}|${seat?.state}|${online}|${st?.phase}`;
@@ -194,7 +214,7 @@ function bindPad() {
   pad.onpointerup = pad.onpointercancel = () => setDir(0, 0);
   grab.onpointerdown = e => {
     e.preventDefault(); grab.classList.add('down');
-    g++; sessionStorage.setItem('eqgrab.g', g); dx = dz = 0; buzz(90); send();
+    g++; sessionStorage.setItem('eqgrab.g', g); dx = dz = 0; ping('grab', 90); send();
   };
   grab.onpointerup = grab.onpointercancel = () => grab.classList.remove('down');
 }
@@ -230,6 +250,12 @@ function wrap(ctx, text, maxW) {
   return lines;
 }
 async function cardBlob(r, m) {
+  // 글꼴 파일이 글자 조각으로 나뉘어 있어서, 카드에 쓸 글자를 미리 불러 둔다.
+  const all = `오늘의 질문 ${withSubject(m.name)} 뽑은 질문 ${r.text} ${(r.choices || []).join(' vs ')} 응답하라 앱에서 이어 가요`;
+  await Promise.all([
+    document.fonts.load(`800 76px 'Pretendard Variable'`, all),
+    document.fonts.load(`700 46px Gaegu`, '오늘 저녁, 가족에게 물어보세요'),
+  ]).catch(() => {});
   await document.fonts.ready;
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
