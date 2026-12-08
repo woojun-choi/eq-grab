@@ -49,15 +49,34 @@ input.name::placeholder{color:#B4ABA0;font-weight:500}
 }
 
 /* 패드: 가로·세로 다 되게 */
-.pad{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(28px,14vw,150px)}
-.dpad{position:relative;width:min(46vw,46vh,230px);aspect-ratio:1;touch-action:none}
-.dpad .arm{position:absolute;background:#FFFDF6;border:2px solid #E3DBCF;box-shadow:0 6px 0 #E3DBCF}
-.dpad .h{left:0;right:0;top:33%;height:34%;border-radius:18px}
-.dpad .v{top:0;bottom:0;left:33%;width:34%;border-radius:18px}
-.dpad .knob{position:absolute;left:50%;top:50%;width:26%;height:26%;border-radius:50%;transform:translate(-50%,-50%);transition:transform .05s}
-.dpad .ar{position:absolute;font-size:22px;color:#B4ABA0;font-weight:800}
-.grab{width:min(40vw,40vh,190px);aspect-ratio:1;border-radius:50%;border:0;color:#fff;font:inherit;font-size:30px;font-weight:900;letter-spacing:.02em;touch-action:none}
-.grab:active,.grab.down{transform:translateY(6px);box-shadow:none!important}
+.pad{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(28px,12vw,140px)}
+/* 십자키: 점토 같은 십자, 누른 쪽으로 기울어짐 */
+.well{width:min(50vw,50vh,250px);aspect-ratio:1;display:grid;place-items:center}
+.dpad{width:86%;aspect-ratio:1;touch-action:none;perspective:420px}
+.cross{width:100%;height:auto;display:block;overflow:visible;transition:transform .07s ease-out;transform-origin:50% 47%;
+  filter:drop-shadow(0 8px 7px rgba(90,65,35,.28))}
+.cross .cv{fill:none;stroke:#B49C7C;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cross .cvl{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.7;mix-blend-mode:screen}
+.cross .hl rect{fill:#7A5F40;opacity:0;transition:opacity .07s}
+.dpad[data-dir*="u"] .hl [data-d="u"],.dpad[data-dir*="d"] .hl [data-d="d"],
+.dpad[data-dir*="l"] .hl [data-d="l"],.dpad[data-dir*="r"] .hl [data-d="r"]{opacity:.1}
+/* 3D 패드가 뜨면 CSS 그림은 숨기고 누르는 자리만 남긴다 */
+.pad3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pad.gl .gwell{background:none;box-shadow:none}
+.pad.gl .cross,.pad.gl .grab{opacity:0}
+/* GRAB: 자리 색 점토 버튼, 가운데가 오목하고 글자는 새김 */
+.gwell{width:min(42vw,42vh,200px);aspect-ratio:1;border-radius:34%;display:grid;place-items:center;
+  background:#EFEAE2;box-shadow:inset 0 5px 12px rgba(90,70,45,.2),inset 0 -2px 5px rgba(255,255,255,.9)}
+.grab{--d:color-mix(in srgb,var(--c) 62%,#3a2010);width:82%;aspect-ratio:1;border-radius:32%;border:2.5px solid var(--d);padding:0;font:inherit;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 78%,#fff),var(--c));
+  box-shadow:0 9px 0 var(--d),0 16px 16px rgba(70,40,20,.3),inset 0 3px 0 rgba(255,255,255,.35);
+  display:grid;place-items:center;touch-action:none;transform:translateY(-4px);transition:transform .06s,box-shadow .06s}
+.grab span{width:70%;aspect-ratio:1.2;border-radius:30%;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--c) 88%,#000);
+  box-shadow:inset 0 4px 7px color-mix(in srgb,var(--c) 45%,#200),inset 0 -2px 0 rgba(255,255,255,.3);
+  color:#fff;font:inherit;font-size:min(7vw,7vh,30px);font-weight:900;letter-spacing:.03em;
+  text-shadow:0 -1.5px 0 rgba(0,0,0,.28),0 1.5px 0 rgba(255,255,255,.25)}
+.grab:active,.grab.down{transform:translateY(5px);box-shadow:0 0 0 var(--d),0 3px 5px rgba(70,40,20,.3),inset 0 3px 0 rgba(255,255,255,.2)}
 .hud{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:20px}
 .tries{display:inline-flex;gap:6px}
 .tries span{width:14px;height:14px;border-radius:50%;border:2.5px solid currentColor}
