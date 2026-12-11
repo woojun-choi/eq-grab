@@ -21,7 +21,7 @@ export const SEATS = [
 export const TIME = {
   join: 10,       // 첫 사람이 들어오면 모집
   count: 3,       // 3·2·1
-  play: 15,       // 한 번의 기회에 조작 시간
+  play: 30,       // 한 번의 기회에 조작 시간
   again: 2,       // "아깝다! 한 번 더" 보여 주는 시간
   pop: 1.6,       // 꼭대기에서 두구두구 → 펑까지
   card: 7,        // 마지막 카드가 머무는 시간
@@ -45,7 +45,7 @@ export const CLAW = {
 };
 
 // 기프티콘: 하루 딱 하나, 이 시간 안에 꼭 나온다
-export const GIFT = { start: '14:00', end: '16:00', storageKey: 'eqgrab.gift' };
+export const GIFT = { start: '12:00', end: '14:00', storageKey: 'eqgrab.gift' };
 
 // 폰 ↔ 큰 화면 연결: Firebase Realtime Database (eq-grab 프로젝트, 앱과 별개).
 // 웹용 설정 값이라 공개돼도 됨. 쓸 수 있는 범위는 DB 규칙(grab/ 아래만)이 막는다.

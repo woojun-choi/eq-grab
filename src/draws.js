@@ -27,9 +27,12 @@ export function createGift({ start = GIFT.start, end = GIFT.end, key = GIFT.stor
   const load = () => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
   const save = s => localStorage.setItem(key, JSON.stringify(s));
   let s = load();
+  // 운영 패널에서 직접 바꾼 창(custom)만 저장값을 따른다. 아니면 설정 값(config.js)을 쓴다.
+  // 그래야 설정을 바꿔 올렸을 때 이미 켜 둔 TV에도 새 시각이 들어간다.
+  if (!s.custom) { s.start = start; s.end = end; }
   // 날이 바뀌면 새로 시작. 창의 시각은 그대로 둔다. TV를 밤새 켜 둬도 다음 날 다시 하나가 나온다.
-  const fresh = () => { s = { day: today(), given: false, forceNext: false, start: s.start ?? start, end: s.end ?? end }; save(s); };
-  if (s.day !== today()) fresh();
+  const fresh = () => { s = { day: today(), given: false, forceNext: false, start: s.start ?? start, end: s.end ?? end, custom: !!s.custom }; save(s); };
+  if (s.day !== today()) fresh(); else save(s);
 
   return {
     get state() { return { ...s }; },
@@ -51,7 +54,7 @@ export function createGift({ start = GIFT.start, end = GIFT.end, key = GIFT.stor
     },
     markGiven() { s.given = true; s.forceNext = false; s.at = new Date().toISOString(); save(s); },
     forceNext(on = true) { s.forceNext = on; save(s); },
-    setWindow(a, b) { s.start = a; s.end = b; save(s); },
+    setWindow(a, b) { s.start = a; s.end = b; s.custom = true; save(s); },
     reset() { s = { day: today(), given: false, forceNext: false, start, end }; save(s); },
   };
 }
