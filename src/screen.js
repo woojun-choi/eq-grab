@@ -10,7 +10,7 @@ import { burst, stepConfetti } from './confetti.js';
 import { ROOM, screenNet, onConnection } from './net.js';
 import qrcode from '../vendor/qrcode.js';
 import { withSubject } from './text.js';
-import { sound, motor, bgm } from './sound.js';
+import { sound, motor, bgm, bgmPreviewSet, bgmPreviewGet } from './sound.js';
 
 const { W, D } = BOX;
 const $ = id => document.getElementById(id);
@@ -218,7 +218,9 @@ function tick(dt) {
     const lvl = c.state === 'down' ? .9 : c.state === 'up' ? 1 : mv * .8;
     s.motor.set(s.player ? lvl : lvl * .35, c.state === 'down' ? 1.25 : c.state === 'up' ? 1.45 : 1);
   }
-  bgm(sound.opts.bgm, players().length > 0);
+  // 누가 하고 있으면 뽑기 곡, 아니면 연말 곡. 조작 시간이 8초 안 남으면 조금 빠르게.
+  const ps = players();
+  bgm(sound.opts.bgm, ps.length ? 'play' : 'warm', ps.some(s => s.player.state === 'play' && s.player.timer <= 8));
   caps.step(dt);
   stepConfetti(dt);
   if ((game.pubTimer -= dt) <= 0) { game.pubTimer = .25; publish(); }
@@ -295,6 +297,7 @@ function renderAdmin() {
     기프티콘: <b>${g.given ? '나감 (' + new Date(g.at).toLocaleTimeString('ko-KR') + ')' : g.forceNext ? '다음 판에 나옴' : '아직'}</b> · 시간 ${g.start}~${g.end}<br>
     <button data-a="force">다음에 잡는 캡슐을 기프티콘으로</button><button data-a="giftReset">기프티콘 다시 (오늘 처음처럼)</button><br>
     소리: <button data-a="snd">${sound.opts.on ? '🔊 켜짐' : '🔇 꺼짐'}</button><button data-a="bgm">배경음악 ${sound.opts.bgm ? '켜짐' : '꺼짐'}</button><button data-a="vol-">－</button><b>${Math.round(sound.opts.vol * 10)}</b><button data-a="vol+">＋</button><br>
+    음악 미리 듣기: ${[['warm', '연말 곡'], ['play', '뽑기 곡'], ['', '자동']].map(([m, t]) => `<button data-a="bgmp" data-m="${m}"${(bgmPreviewGet() || '') === m ? ' style="background:#3D3833;color:#fff"' : ''}>${t}</button>`).join('')}<br>
     <button data-a="end">모두 끝내기</button><button data-a="pour">캡슐 와르르</button><br>
     <span style="color:#736B63;font-size:16px"><kbd>1</kbd><kbd>2</kbd> 입장 · 1P <kbd>WASD</kbd>+<kbd>Space</kbd> · 2P <kbd>방향키</kbd>+<kbd>Enter</kbd> · <kbd>O</kbd> 닫기</span>`;
 }
@@ -306,6 +309,7 @@ $('admin').addEventListener('click', e => {
   if (a === 'pour') caps.pour(12, 1.2);
   if (a === 'snd') sound.set('on', !sound.opts.on);
   if (a === 'bgm') sound.set('bgm', !sound.opts.bgm);
+  if (a === 'bgmp') { bgmPreviewSet(e.target.dataset.m || null); if (!sound.opts.bgm) sound.set('bgm', true); }
   if (a === 'vol-' || a === 'vol+') sound.set('vol', Math.round(Math.max(.1, Math.min(1, sound.opts.vol + (a === 'vol+' ? .1 : -.1))) * 10) / 10);
   render();
 });
